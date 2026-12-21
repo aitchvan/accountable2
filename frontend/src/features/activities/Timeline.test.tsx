@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { ActivityEntry, StageChangeEntry } from '../../api/types'
-import { localDate, todayDate } from '../../lib/format'
+import { localDate, momentToInput, todayDate } from '../../lib/format'
 import { fakeApi, renderApp } from '../../test/app'
 import { Timeline } from './Timeline'
 
@@ -18,6 +18,8 @@ function open(entries: unknown[], handlers = {}, kind: 'deal' | 'contact' = 'dea
   const api = fakeApi({ [`GET /${kind}s/7/timeline`]: entries, ...handlers })
   return { api, ...renderApp(<Timeline kind={kind} id={7} />) }
 }
+afterEach(() => void vi.useRealTimers())
+
 const entries = async () => within(await screen.findByRole('list', { name: 'Timeline entries' })).getAllByRole('listitem')
 
 it('mixes activities and stage changes in the order given', async () => {
@@ -59,6 +61,34 @@ it('logs an activity as happening now, then clears the form', async () => {
   expect(Date.parse(occurred_at)).toBeGreaterThanOrEqual(before)
   expect(screen.getByLabelText('Description')).toHaveValue('')
   expect(screen.getByLabelText('Note')).toBeChecked()
+})
+
+const timeField = () => screen.getByLabelText('When it happened')
+const HOUR = 3_600_000
+
+it('keeps the time up to date until it is typed, and saves the time shown', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+  const { api, user } = open([], { 'POST /activities': { status: 201 } })
+  act(() => void vi.advanceTimersByTime(HOUR))
+  expect(timeField()).toHaveValue(momentToInput(new Date()))
+  await user.click(screen.getByRole('button', { name: 'Log activity' }))
+  await waitFor(() => expect(api.sent('POST')).toHaveLength(1))
+  expect(momentToInput(new Date(api.sent('POST')[0]!.body.occurred_at))).toBe(momentToInput(new Date()))
+})
+
+it('saves a typed time even when it is the one the form started with', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+  const { api, user } = open([], { 'POST /activities': { status: 201 } })
+  const start = momentToInput(new Date())
+  fireEvent.change(timeField(), { target: { value: '2026-01-02T09:00' } })
+  fireEvent.change(timeField(), { target: { value: start } })
+  act(() => void vi.advanceTimersByTime(HOUR))
+  expect(timeField()).toHaveValue(start)
+  await user.click(screen.getByRole('button', { name: 'Log activity' }))
+  await waitFor(() => expect(api.sent('POST')).toHaveLength(1))
+  expect(momentToInput(new Date(api.sent('POST')[0]!.body.occurred_at))).toBe(start)
+  // The next activity starts as now again.
+  await waitFor(() => expect(timeField()).toHaveValue(momentToInput(new Date())))
 })
 
 it('refuses a time in the future', async () => {

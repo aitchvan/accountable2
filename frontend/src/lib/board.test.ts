@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Deal, Stage } from '../api/types'
 import { deal } from '../test/app'
-import { applyMove, toColumns } from './board'
+import { applyMove, isSameCard, toColumns } from './board'
 import { OPEN_STAGES, totals } from './deals'
 
 const DEALS = [
@@ -24,6 +24,13 @@ it.each([
   expect(ids(moved, 'New')).toEqual(expected)
   // Only its place changes.
   expect(find(moved, id).probability).toBe(find(DEALS, id).probability)
+})
+
+it('treats a deal as the same card when only its position changed', () => {
+  const before = deal({ position: 0 })
+  expect(isSameCard(before, { ...before, position: 9 })).toBe(true)
+  expect(isSameCard(before, { ...before, name: 'Renamed' })).toBe(false)
+  expect(isSameCard(before, { ...before, probability: 99 })).toBe(false)
 })
 
 it('moves a card to another column with its usual probability', () => {

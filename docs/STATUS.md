@@ -32,6 +32,13 @@ The intent, spec and plan are agreed, and the design is mockup B, Current. Phase
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 
+## Fixed after review
+
+- The deal form keeps a close date the user typed when the stage changes. Closing a deal still swaps a blank or future date for today.
+- A deleted record's id is never given to a new one, so its old address says "not found". This applies to databases created from now on. An older `data/accountable.db` needs replacing: stop Accountable, move that file somewhere safe, then run `npm run dev`.
+- Logging an activity saves the time shown. The time follows the clock until the user types one, and a typed time is always kept.
+- Dropping a card on a full board is quicker. Cards that only changed place number are no longer drawn again.
+
 ## Still to check
 
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.

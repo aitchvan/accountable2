@@ -62,3 +62,18 @@ def test_deleting_an_activity_keeps_its_record(api, linked):
     api.delete(f"/api/activities/{entry['id']}")
     assert open_record(api, linked, "contacts").status_code == 200
     assert rows(api, activities) == 5
+
+
+@pytest.mark.parametrize("kind", ["organizations", "contacts", "deals"])
+def test_a_deleted_records_address_never_opens_another(api, kind):
+    old = api.post(f"/api/{kind}", json={"name": "Old"}).json()["id"]
+    api.delete(f"/api/{kind}/{old}")
+    assert api.post(f"/api/{kind}", json={"name": "New"}).json()["id"] != old
+    assert api.get(f"/api/{kind}/{old}").status_code == 404
+
+
+def test_a_deleted_activitys_id_is_never_used_again(api, make):
+    deal = make.deal()
+    old = make.activity(deal_id=deal["id"])["id"]
+    api.delete(f"/api/activities/{old}")
+    assert make.activity(deal_id=deal["id"])["id"] != old

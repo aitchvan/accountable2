@@ -113,6 +113,36 @@ it('keeps the close date when a deal is reopened', async () => {
   expect(field(/^Probability/)).toHaveValue('75')
 })
 
+it('keeps a date typed while reopening when the stage changes again', async () => {
+  const { user } = open({ deal: deal({ stage: 'Won', probability: 100, close_date: '2026-05-01' }) })
+  await chooseStage(user, 'New')
+  fireEvent.change(field('Expected close date'), { target: { value: '2999-03-01' } })
+  await chooseStage(user, 'Proposal')
+  expect(field('Expected close date')).toHaveValue('2999-03-01')
+})
+
+it('keeps a past date typed before the deal is won', async () => {
+  const { api, user, onClose } = open()
+  await user.type(field('Name'), 'Past win')
+  fireEvent.change(field('Expected close date'), { target: { value: '2020-11-05' } })
+  await chooseStage(user, 'Won')
+  expect(field('Close date')).toHaveValue('2020-11-05')
+  await user.click(screen.getByRole('button', { name: 'Add deal' }))
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(api.sent('POST')[0]!.body).toMatchObject({ stage: 'Won', close_date: '2020-11-05' })
+})
+
+it('swaps a typed future or blank date for today on closing, and brings it back on reopening', async () => {
+  const { user } = open({ deal: deal({ stage: 'New', close_date: '2026-05-01' }) })
+  for (const typed of ['2999-03-01', '']) {
+    fireEvent.change(field('Expected close date'), { target: { value: typed } })
+    await chooseStage(user, 'Won')
+    expect(field('Close date')).toHaveValue(todayDate())
+    await chooseStage(user, 'Proposal')
+    expect(field('Expected close date')).toHaveValue(typed)
+  }
+})
+
 it('starts at the stage it was given', () => {
   open({ start: { stage: 'Qualified' } })
   expect(field('Stage')).toHaveTextContent('Qualified')

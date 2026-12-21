@@ -3,6 +3,7 @@ import { memo, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import type { Deal } from '../../api/types'
 import { LateLabel } from '../../components/Labels'
+import { isSameCard } from '../../lib/board'
 import { formatDate, money } from '../../lib/format'
 
 /** What a card says, which is also what's drawn under the mouse while dragging. */
@@ -68,4 +69,8 @@ export const Card = memo(function Card({ deal, isMoving, isLifted, onGripKey, on
       </button>
     </li>
   )
-})
+}, isUnchanged)
+
+function isUnchanged({ deal: before, ...old }: CardProps, { deal: after, ...next }: CardProps) {
+  return isSameCard(before, after) && (Object.keys(old) as (keyof typeof old)[]).every((key) => old[key] === next[key])
+}

@@ -41,9 +41,9 @@ export function toValues(fields: ActivityFieldValues, timeChanged: boolean): Act
   }
 }
 
-type ActivityFieldsProps = { form: UseFormReturn<ActivityFieldValues>; isEditing?: boolean }
+type ActivityFieldsProps = { form: UseFormReturn<ActivityFieldValues>; isEditing?: boolean; onTimeTyped?: () => void }
 
-export function ActivityFields({ form, isEditing }: ActivityFieldsProps) {
+export function ActivityFields({ form, isEditing, onTimeTyped }: ActivityFieldsProps) {
   const { errors } = form.formState
   return (
     <>
@@ -78,7 +78,7 @@ export function ActivityFields({ form, isEditing }: ActivityFieldsProps) {
           type="datetime-local"
           max={momentToInput(new Date())}
           error={errors.occurred_at?.message}
-          {...form.register('occurred_at')}
+          {...form.register('occurred_at', { onChange: onTimeTyped })}
         />
         <InputField
           label="Follow-up date"

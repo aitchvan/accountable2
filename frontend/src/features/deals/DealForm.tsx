@@ -61,8 +61,8 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
   const { errors } = form.formState
   const stage = form.watch('stage')
   const organizationId = form.watch('organization_id')
-  // What the close date was before a closed stage filled in today, in case the user changes their mind.
-  const openDate = useRef(isClosed(firstStage) ? '' : (from?.close_date ?? ''))
+  // The close date the user typed, if they have, which a stage change mustn't replace.
+  const typedDate = useRef<string | null>(null)
 
   const contactChoices = useMemo(() => {
     const choices = (contacts.data ?? []).map((contact) => ({
@@ -79,15 +79,18 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
   function chooseStage(next: Stage) {
     const before = form.getValues('stage')
     if (next === before) return
-    if (!isClosed(before)) openDate.current = form.getValues('close_date')
     const change = { shouldDirty: true, shouldValidate: form.formState.isSubmitted }
     const isUnchanged = deal?.stage === next
     form.setValue('stage', next, change)
     form.setValue('probability', String(isUnchanged ? deal.probability : USUAL_PROBABILITY[next]), change)
-    if (isUnchanged) form.setValue('close_date', deal.close_date ?? '', change)
-    else if (isClosed(next)) form.setValue('close_date', todayDate(), change)
-    // Reopening a deal keeps its close date.
-    else form.setValue('close_date', deal && isClosed(deal.stage) ? (deal.close_date ?? '') : openDate.current, change)
+    form.setValue('close_date', dateFor(next, isUnchanged), change)
+  }
+
+  /** What was typed wins, unless a closed deal can't have it. Otherwise closing brings today, and reopening keeps the date. */
+  function dateFor(next: Stage, isUnchanged: boolean): string {
+    const typed = typedDate.current
+    if (typed !== null && (!isClosed(next) || (typed !== '' && typed <= todayDate()))) return typed
+    return isClosed(next) && !isUnchanged ? todayDate() : (from?.close_date ?? '')
   }
 
   function chooseContact(id: number | null) {
@@ -180,7 +183,7 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
           type="date"
           max={isClosed(stage) ? todayDate() : '9999-12-31'}
           error={errors.close_date?.message}
-          {...form.register('close_date')}
+          {...form.register('close_date', { onChange: (event) => (typedDate.current = event.target.value) })}
         />
       </div>
     </SidePanelForm>

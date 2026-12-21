@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { Fragment, memo, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import type { Deal, Stage } from '../../api/types'
 import { STAGE_COLORS } from '../../components/Labels'
+import { isSameCard } from '../../lib/board'
 import { totals } from '../../lib/deals'
 import { money, plural } from '../../lib/format'
 import { Card } from './Card'
@@ -74,7 +75,7 @@ function isUnchanged(before: ColumnProps, after: ColumnProps) {
   return (
     (Object.keys(rest) as (keyof typeof rest)[]).every((key) => before[key] === after[key]) &&
     old.length === after.deals.length &&
-    old.every((deal, index) => deal === after.deals[index])
+    old.every((deal, index) => isSameCard(deal, after.deals[index]!))
   )
 }
 

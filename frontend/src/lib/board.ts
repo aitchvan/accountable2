@@ -24,3 +24,10 @@ export function applyMove(deals: Deal[], move: Move, today = todayDate()): Deal[
   const placed = new Map(column.map((deal, position) => [deal.id, deal.position === position ? deal : { ...deal, position }]))
   return deals.map((deal) => placed.get(deal.id) ?? deal)
 }
+
+/**
+ * Whether two versions of a deal make the same card. A move renumbers every card below it, and drawing
+ * those again when only their numbers changed is what makes a drop slow with hundreds of deals.
+ */
+export const isSameCard = (a: Deal, b: Deal) =>
+  a === b || (Object.keys(a) as (keyof Deal)[]).every((key) => key === 'position' || a[key] === b[key])
