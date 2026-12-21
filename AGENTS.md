@@ -28,4 +28,6 @@ A pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, typ
 
 If something fails, fix the cause. Don't skip, delete or loosen a test to make it pass, and don't turn off or weaken a rule. If a rule doesn't suit the project, ask first.
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
+
 Update `docs/STATUS.md` when you finish a piece of work

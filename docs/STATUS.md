@@ -36,7 +36,8 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Coding standards:** done. `docs/STANDARDS.md` says how code should be written, and reviews check changes against it.
 - **Checks:** done. `npm run check` runs them all, and `npm test` now needs at least 80% unit test coverage.
 - **Hooks:** done. A pre-commit hook formats and checks what's staged. In Claude Code, one hook runs `npm run check:quick` at the end of each turn, and another blocks edits to `.env`.
-- **CI:** set up, but not run on GitHub yet. `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch.
+- **CI:** done. `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch.
+- **Improving the harness:** done. `docs/IMPROVE.md` says what to go over before each merge.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 
@@ -50,6 +51,6 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 ## Still to check
 
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
-- Run it on a Mac and on Linux. Everything so far was on Windows.
+- Run it on a Mac, and start it on Linux with `npm run dev`. The tests pass on Linux in CI, and everything else so far was on Windows.
 - Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.
 - Use it for a week of real work.
