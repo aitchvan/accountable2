@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accountable mockup C: Lookout</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared/base.css">
+<!-- Mockup C, Lookout: slim rail, revenue on a Midnight panel, follow-ups beside it, a chart sitting on the board. -->
+<style>
+#app{display:grid;grid-template-columns:96px minmax(0,1fr);min-height:100vh}
+aside{background:#fff;padding:20px 8px}
+nav a{flex-direction:column;gap:5px;padding:10px 2px;margin-bottom:6px;font-size:12px;font-weight:500;color:var(--ink-2)}nav a:not([aria-disabled]):hover{background:var(--page)}
+nav a[aria-current]{background:var(--green)!important;color:var(--ink);font-weight:600}
+main{padding:18px 24px 32px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+header .brandname{color:var(--ink-2);font-weight:500}header h1{display:flex;gap:14px;align-items:baseline}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}.left{display:grid;gap:24px;min-width:0}
+.hero{background:var(--ink);color:var(--ink-on-dark);border-radius:20px;padding:24px 24px 16px;min-width:0}
+.hero h2{color:#fff;margin:20px 0 4px}
+.hero dl{display:flex;justify-content:space-between;gap:16px}.hero dd{color:#fff;font-size:32px;line-height:1.25;font-weight:600;letter-spacing:-.06em}
+.hero .chart text{fill:var(--ink-on-dark)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.two>*{min-width:0}
+.panel h2{margin-bottom:12px}
+.side{padding:20px 18px}.side h3{font-size:14px;font-weight:600;margin:14px 0 2px;display:flex;justify-content:space-between}.side .fu{padding:7px 0}
+.fn{padding:9px 0}.fn p{display:flex;justify-content:space-between;margin-bottom:4px}.fn .bar{height:16px;border-radius:0 4px 4px 0}
+table{width:100%;border-collapse:collapse}th{font-weight:500;color:var(--ink-2);font-size:12px;text-align:right;padding:0 0 6px}th:first-child,td:first-child{text-align:left}td{text-align:right;padding:14px 0}
+td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}tfoot td{font-weight:600}
+.pipeline main{height:100vh;display:flex;flex-direction:column;padding-bottom:0}
+.tot{display:flex;gap:28px;align-items:center}.tot b{font-size:20px;display:block;line-height:1.2}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.colm{display:flex;flex-direction:column;min-height:0}
+.lvl{height:120px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2px}
+.lvl .v{font-weight:600;font-size:15px}.lvl .bar{border-radius:6px 6px 0 0;margin-top:5px;display:flex;align-items:flex-end;overflow:hidden}.lvl .bar i{display:block;width:100%}
+.body{flex:1;min-height:0;background:#fff;border-radius:0 0 0 0;display:flex;flex-direction:column}
+.body h2{font-size:14px;display:flex;align-items:center;gap:6px;padding:10px 12px 0}.body h2 .num{color:var(--ink-2);font-weight:500}.body h2 button{margin-left:auto;padding:3px;border-radius:6px}.body h2 button:hover{background:var(--page)}
+.body>p{padding:0 12px 10px;font-size:12px}
+.cards{flex:1;display:flex;flex-direction:column;gap:8px;padding:0 8px 20px}
+.card{background:var(--page);border-radius:10px;padding:12px;flex:none}
+.card a{font-weight:600;line-height:1.3;display:block}.card .r{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.card .r b{font-weight:600;font-size:14px}
+.meter{height:5px;border-radius:3px;background:#D5DFE2;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%}
+</style>
+</head>
+<body><div id="app"></div>
+<script src="shared/app.js"></script>
+<script>
+const shell=(n,title,right,body)=>`<aside><div>${n}</div></aside><main><header><h1><span class="brandname">Accountable</span>${title}</h1>${right}</header>${body}</main>`;
+const group=(t,a)=>a.length?`<h3>${t}<span class="num muted">${a.length}</span></h3><ul>${a.map(followItem).join('')}</ul>`:'';
+start({
+ dashboard:(f,n)=>shell(n,'Dashboard',addBtn,`<div class="grid"><div class="left">
+ <section class="hero"><dl>
+  <div><dt>Open pipeline</dt><dd class="num">${money(f.open)}</dd><p class="small">${plural(f.openN,'open deal')}, ${f.lateN} late</p></div>
+  <div><dt>Expected revenue</dt><dd class="num">${money(f.exp)}</dd><p class="small">Value times probability</p></div>
+  <div><dt>Won this month</dt><dd class="num">${money(f.now.rev)}</dd><p class="small">${diffText(f)}</p></div>
+  <div><dt>Deals won</dt><dd class="num">${f.now.n}</dd><p class="small">This month</p></div></dl>
+  <h2>Revenue won, last 12 months</h2><div id="line"></div></section>
+ <div class="two"><section class="panel"><h2>Deals won</h2><div id="bars"></div></section>
+ <section class="panel"><h2>Sales funnel</h2>${f.funnel.map(s=>`<div class="fn"><p><span>${s.stage} <span class="small muted">${plural(s.n,'deal')}</span></span><span class="num">${money(s.value)}</span></p><div class="bar" style="width:${s.value/f.funnel[0].value*100}%;background:${C[s.stage].base}"></div></div>`).join('')}</section></div>
+ <section class="panel"><h2>Open pipeline</h2><table><thead><tr><th>Stage</th><th>Deals</th><th>Value</th><th>Expected revenue</th></tr></thead><tbody>${f.stages.map(s=>`<tr><td><i style="background:${C[s.stage].base}"></i><a href="#pipeline">${s.stage}</a></td><td class="num">${s.n}</td><td class="num">${money(s.value)}</td><td class="num">${money(s.exp)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="num">${f.openN}</td><td class="num">${money(f.open)}</td><td class="num">${money(f.exp)}</td></tr></tfoot></table></section></div>
+ <div class="left"><section class="panel side"><h2 style="margin:0">Follow-ups</h2>${group('Overdue',FOLLOW.filter(x=>x.date<TODAY))}${group('Today',FOLLOW.filter(x=>x.date===TODAY))}${group('Upcoming',FOLLOW.filter(x=>x.date>TODAY))}</section><section class="panel side"><h2>Recent activity</h2><ul>${RECENT.map(actItem).join('')}</ul></section></div></div>`),
+ after(){lineChart(line,{h:380,stroke:'#06D6A0',fill:'#0B5461',ink:'#fff',grid:'#1C5062',bg:'#073B4C',w:3});barChart(bars,{h:300,fill:'#FFC145'})},
+ pipeline:(f,n)=>{const cs=STAGES.map(col),mx=Math.max(...f.stages.map(c=>c.value));return shell(n,'Pipeline',`<div class="tot"><span class="small muted">Open pipeline<b class="num" style="color:var(--ink)">${money(f.open)}</b></span><span class="small muted">Expected revenue<b class="num" style="color:var(--ink)">${money(f.exp)}</b></span>${addBtn}</div>`,`
+ <div class="board">${cs.map(c=>{const o=OPEN.includes(c.stage);return `<section class="colm"><div class="lvl"><span class="num v">${money(c.value)}</span>${o?`<div class="bar" style="height:${c.value/mx*88}px;background:${C[c.stage].tint}"><i style="height:${c.value?c.exp/c.value*100:0}%;background:${C[c.stage].base}"></i></div>`:''}</div>
+ <div class="body" ${o?'':'style="border-radius:12px 12px 0 0;margin-top:6px"'}><h2><i style="width:10px;height:10px;border-radius:3px;background:${C[c.stage].base}"></i>${c.stage}<span class="num">${c.n}</span><button aria-label="Add deal to ${c.stage}">${icon('plus',16,2.2)}</button></h2><p class="muted"><span class="num">${money(c.exp)}</span> expected</p>
+ <div class="cards scroll" data-col="${c.stage}">${c.deals.map(d=>`<article class="card" draggable="true" data-card="${d.id}"><a href="#pipeline">${esc(d.name)}</a><p class="small muted">${esc(d.org)}</p><p class="r"><b class="num">${money(d.value)}</b><span class="num small muted">${d.prob}%</span></p>${isOpen(d)?`<div class="meter"><i style="width:${d.prob}%;background:${C[d.stage].base}"></i></div>`:''}<p class="r num small muted">${date(d.close)}</p>${lateDays(d)?`<p style="margin-top:8px">${latePill(d)}</p>`:''}</article>`).join('')}</div></div></section>`}).join('')}</div>`)}
+});
+</script></body>
+</html>

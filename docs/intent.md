@@ -8,6 +8,8 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. This first version, the MVP, is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
 
+It's a demo first: a showcase that opens on sample data. One salesperson should also be able to start it empty and run their real pipeline in it. If time gets tight, the dashboard and the pipeline get the most polish, and the tables and record pages can be plainer. They still have to meet the success criteria.
+
 ### Five sections
 
 - **Dashboard**, the landing page: how sales are going at a glance. Deals won and revenue won month by month, the open pipeline and its expected revenue (each deal's value times its probability of close), a sales funnel showing how much value reaches each stage, recent activity, and the follow-ups that are coming up or overdue. It should be visually stunning, with at least a line chart, a bar chart and a visual of the pipeline. Which figures each one shows, and how, is the designer's call.
@@ -27,9 +29,17 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 - **Deal**: a potential sale. Name, the organization and the main contact it is with, its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date. Each stage has a usual probability of close, and a deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
 - **Activity**: something that happened, or needs to happen, with a contact or deal. Type (note, call or email), the contact or deal it relates to, a description and when it happened, and optionally a follow-up date and whether it's done.
 
+### What happens automatically
+
+- **Deleting keeps linked records.** Deleting an organization keeps its contacts and deals, which are left with no organization. Deleting a contact keeps its deals, which are left with no main contact. Activities that belong only to the deleted record are deleted with it.
+- **Closing a deal dates it.** When a deal moves to Won or Lost, its close date becomes today. It can still be edited, and revenue won counts in the month of the close date.
+- **Winning a deal makes a customer.** When a deal is won, its main contact becomes a customer if they were a lead or qualified. If the deal is reopened later, the contact's status stays as it is.
+
 ### Sample data
 
 Accountable comes with realistic sample data, so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+
+A salesperson with real data can start with an empty database instead. Each empty screen then helps them add their first record.
 
 ### Look and feel
 
@@ -37,6 +47,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Affected users and systems
 
+- People seeing the demo, often for the first time.
 - One salesperson, using Accountable on their own computer every day. The rest of the sales team joins later.
 - No other systems are involved yet.
 
@@ -46,6 +57,9 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch.
+- A second documented command starts again with an empty database, which stays free of sample data when the app restarts. Like the reset, it erases what's there, so its documentation says so.
+- It feels fast with up to about 500 of each kind of record. Handling more than that isn't a goal for the MVP.
+- Sign-in, shared data and deployment can be added later without a rewrite.
 - Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
@@ -58,8 +72,21 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up.
 7. Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
+9. Deleting, closing and winning do what "What happens automatically" says.
+10. The empty-start command gives a working app with no records, and every screen still looks right and shows how to begin.
+11. Someone seeing it for the first time takes it for a polished commercial product.
+12. A new user can add a contact, a deal and a follow-up without instructions.
+13. After release, one salesperson runs their pipeline in it for a week without going back to a spreadsheet.
 
 ## Open questions
+
+These are assumptions until someone decides otherwise:
+
+- Only a record's name is required, plus what an activity relates to, its type and when it happened. A deal with no value counts as $0.
+- A contact's timeline also shows the activities and stage changes of the deals where they're the main contact.
+- Reopening a won or lost deal keeps its close date, so the user may need to set a new expected date.
+
+For later:
 
 - Sign-in, several people sharing the same data, and a record of who did what are for a later intent.
 - Making Accountable available to people beyond the computer it runs on is for later too.
