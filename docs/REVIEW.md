@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't. There's no sign-in yet, so the app must only be reachable from the computer it runs on.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The plan is in the change's folder, `docs/changes/<branch name>/`. If the documents disagree with each other or with the change's `intent.md`, report that instead of choosing one.
 - **Described in spec.md:** flag any code whose behavior `docs/spec.md` doesn't describe. Either the spec needs updating or the code shouldn't be there.
+- **Meets STANDARDS.md:** check the change against `docs/STANDARDS.md`, and name the standard that each finding breaks.
 
 ## Findings
 

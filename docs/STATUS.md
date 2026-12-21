@@ -30,6 +30,7 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Phase 7, dashboard:** done. Headline figures, charts, funnel, follow-ups and recent activity.
 - **Phase 8, finish and check:** done, apart from the checks below. `npm test` passes and takes about 2 minutes.
 - **Docs reorganized for future changes:** done. `docs/spec.md` describes the whole product, and each change has a folder in `docs/changes/`.
+- **Coding standards:** done. `docs/STANDARDS.md` says how code should be written, and reviews check changes against it.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 
