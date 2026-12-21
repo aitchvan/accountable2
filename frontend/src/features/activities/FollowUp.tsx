@@ -39,7 +39,7 @@ export function FollowUpTick({ entry }: { entry: ActivityEntry }) {
       aria-label={`Follow-up done: ${activityText(entry)}`}
       disabled={save.isPending}
       onClick={() => change(!entry.done)}
-      className="border-outline aria-checked:border-primary aria-checked:bg-primary mt-px grid size-4.5 flex-none place-items-center rounded-[5px] border-[1.5px]"
+      className="border-outline aria-checked:border-primary aria-checked:bg-primary aria-checked:text-ink-on-bright mt-px grid size-4.5 flex-none place-items-center rounded-[5px] border-[1.5px]"
     >
       {done && <Check size={12} strokeWidth={3.5} aria-hidden />}
     </button>

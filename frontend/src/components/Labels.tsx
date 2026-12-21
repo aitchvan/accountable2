@@ -14,24 +14,24 @@ const STAGE_LOOKS: Record<Stage, string> = {
 /** A stage's solid color with readable text on it, and its tint, for the board and dashboard. */
 export const STAGE_COLORS: Record<Stage, { solid: string; tint: string; fill: string; faint: string }> = {
   New: {
-    solid: 'bg-primary text-ink',
+    solid: 'bg-primary text-ink-on-bright',
     tint: 'bg-primary-tint',
     fill: 'var(--color-primary)',
     faint: 'var(--color-primary-tint)',
   },
   Qualified: {
-    solid: 'bg-secondary text-ink',
+    solid: 'bg-secondary text-ink-on-bright',
     tint: 'bg-secondary-tint',
     fill: 'var(--color-secondary)',
     faint: 'var(--color-secondary-tint)',
   },
   Proposal: {
-    solid: 'bg-tertiary text-ink',
+    solid: 'bg-tertiary text-ink-on-bright',
     tint: 'bg-tertiary-tint',
     fill: 'var(--color-tertiary)',
     faint: 'var(--color-tertiary-tint)',
   },
-  // Small white text needs the darker Cerulean.
+  // Small text needs more contrast than the base Cerulean gives.
   Negotiation: {
     solid: 'bg-info-dark text-ink-inverse',
     tint: 'bg-info-tint',

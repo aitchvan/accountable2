@@ -12,8 +12,13 @@
   --color-ink: #073b4c;
   --color-ink-soft: #4a6b78;
   --color-ink-inverse: #ffffff;
+  --color-ink-on-bright: #073b4c;
   --color-outline: #6b8791;
   --color-line: #e3eaec;
+  --color-link-line: transparent;
+  --color-veil: rgb(7 59 76 / 0.35);
+  --color-gap: rgb(17 138 178 / 0.16);
+  --color-scrollbar: #b9c7cc;
 
   --color-primary: #06d6a0;
   --color-primary-hover: #05c594;
@@ -54,8 +59,11 @@
   --radius-control: 8px;
   --radius-label: 6px;
 
-  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 4px 14px rgb(7 59 76 / 0.04);
-  --shadow-raised: 0 2px 6px rgb(7 59 76 / 0.08), 0 14px 36px rgb(7 59 76 / 0.16);
+  --color-shadow-soft: rgb(7 59 76 / 0.04);
+  --color-shadow-near: rgb(7 59 76 / 0.08);
+  --color-shadow-far: rgb(7 59 76 / 0.16);
+  --shadow-panel: 0 1px 2px var(--color-shadow-soft), 0 4px 14px var(--color-shadow-soft);
+  --shadow-raised: 0 2px 6px var(--color-shadow-near), 0 14px 36px var(--color-shadow-far);
 
   --animate-slide-in: slide-in 0.2s ease-out;
   --animate-fade-in: fade-in 0.15s ease-out;
@@ -71,6 +79,41 @@
       opacity: 0;
     }
   }
+}
+
+/* Dark mode gives the same names other values. The names ending in "dark" hold a lighter shade here. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-surface: #000000;
+  --color-ink: #cdd8db;
+  --color-ink-soft: #8fa6af;
+  --color-ink-inverse: #073b4c;
+  --color-line: #12333f;
+  --color-link-line: #62c0df;
+  --color-veil: rgb(4 35 46 / 0.75);
+  --color-gap: rgb(98 192 223 / 0.3);
+  --color-scrollbar: #46585f;
+
+  --color-primary-dark: #5ce8c3;
+  --color-primary-tint: #063a2e;
+  --color-secondary-dark: #ffd27a;
+  --color-secondary-tint: #3d2e0a;
+  --color-tertiary-dark: #faab92;
+  --color-tertiary-tint: #432117;
+  --color-info-dark: #62c0df;
+  --color-info-tint: #0a3444;
+  --color-alert-dark: #f98ba5;
+  --color-alert-tint: #471524;
+  --color-won-tint: #1e3a45;
+  --color-lost: #46585f;
+  --color-lost-tint: #12282f;
+
+  /* A dark shadow can't be seen on black, so menus and dialogs have a faint glow. */
+  --color-shadow-soft: transparent;
+  --color-shadow-near: rgb(205 216 219 / 0.2);
+  --color-shadow-far: rgb(205 216 219 / 0.12);
 }
 
 @layer base {
@@ -92,7 +135,7 @@
     outline-offset: 2px;
   }
   * {
-    scrollbar-color: #b9c7cc transparent;
+    scrollbar-color: var(--color-scrollbar) transparent;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

@@ -65,7 +65,7 @@ export function SidePanelForm<T extends FieldValues>({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="bg-ink/35 animate-fade-in fixed inset-0 z-30" />
+        <Dialog.Overlay className="bg-veil animate-fade-in fixed inset-0 z-30" />
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
@@ -132,7 +132,7 @@ export function Confirm({ open, title, cancel = 'Cancel', action, busy, onCancel
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => !next && onCancel()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="bg-ink/35 animate-fade-in fixed inset-0 z-40" />
+        <AlertDialog.Overlay className="bg-veil animate-fade-in fixed inset-0 z-40" />
         <AlertDialog.Content className="panel shadow-raised animate-fade-in fixed top-1/2 left-1/2 z-40 w-105 -translate-1/2 p-5">
           <AlertDialog.Title className="break-words">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild>

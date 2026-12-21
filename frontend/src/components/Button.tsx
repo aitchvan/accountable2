@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { Link } from 'react-router'
 
 const LOOKS = {
-  primary: 'bg-primary text-ink hover:bg-primary-hover px-3.5 py-[9px]',
+  primary: 'bg-primary text-ink-on-bright hover:bg-primary-hover px-3.5 py-[9px]',
   plain: 'bg-page text-ink hover:bg-line px-3.5 py-[9px]',
   card: 'bg-surface text-ink hover:bg-line px-3.5 py-[9px]',
   danger: 'bg-alert-dark text-ink-inverse hover:brightness-90 px-3.5 py-[9px]',

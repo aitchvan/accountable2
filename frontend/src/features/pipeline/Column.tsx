@@ -113,5 +113,5 @@ function Gap({ follow }: { follow: boolean }) {
   useEffect(() => {
     if (follow) gap.current?.scrollIntoView({ block: 'nearest' })
   })
-  return <li ref={gap} role="presentation" data-gap className="bg-info/16 rounded-control h-12 flex-none" />
+  return <li ref={gap} role="presentation" data-gap className="bg-gap rounded-control h-12 flex-none" />
 }

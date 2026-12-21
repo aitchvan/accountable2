@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import type { RecordLink } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
-import { expectMessage, panel } from './helpers'
+import { MODES, expectMessage, openIn, panel } from './helpers'
 
 async function check(page: Page) {
   // Colors are measured wrongly while something is still fading in.
@@ -28,50 +28,55 @@ const SCREENS = {
   '/nowhere': 'Not found',
 }
 
-for (const [path, text] of Object.entries(SCREENS)) {
-  test(`${path} passes the automatic checks`, async ({ page, server }) => {
+for (const mode of MODES) {
+  for (const [path, text] of Object.entries(SCREENS)) {
+    test(`${path} passes the automatic checks in ${mode} mode`, async ({ page, server }) => {
+      server.seed()
+      await openIn(page, mode)
+      await page.goto(path)
+      await expect(page.getByText(text).first()).toBeVisible()
+      await check(page)
+    })
+  }
+
+  test(`record pages, forms and dialogs pass the automatic checks in ${mode} mode`, async ({ page, server }) => {
     server.seed()
-    await page.goto(path)
-    await expect(page.getByText(text).first()).toBeVisible()
-    await check(page)
+    await openIn(page, mode)
+    for (const [kind, name] of [
+      ['organizations', 'Halden Freight'],
+      ['contacts', 'Priya Nandan'],
+      ['deals', 'Ward scheduling'],
+    ]) {
+      const record = (await server.api<RecordLink[]>('GET', `/${kind}`)).find((each) => each.name === name)!
+      await page.goto(`/${kind}/${record.id}`)
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await check(page)
+      await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
+      await panel(page).getByLabel('Name', { exact: true }).fill('')
+      await panel(page).getByRole('button', { name: 'Save' }).click()
+      await check(page)
+      await panel(page).getByLabel('Name', { exact: true }).fill(name!)
+      await page.keyboard.press('Escape')
+      await expect(panel(page)).toBeHidden()
+      await page.getByRole('button', { name: 'Delete', exact: true }).first().click()
+      await expect(page.getByRole('alertdialog')).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await check(page)
+      await page.keyboard.press('Escape')
+    }
+  })
+
+  test(`empty screens pass the automatic checks in ${mode} mode`, async ({ page, server }) => {
+    server.seed('empty')
+    await openIn(page, mode)
+    for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline']) {
+      await page.goto(path)
+      await page.locator('main .panel').getByRole('button').first().waitFor()
+      await check(page)
+    }
   })
 }
-
-test('record pages, forms and dialogs pass the automatic checks', async ({ page, server }) => {
-  server.seed()
-  for (const [kind, name] of [
-    ['organizations', 'Halden Freight'],
-    ['contacts', 'Priya Nandan'],
-    ['deals', 'Ward scheduling'],
-  ]) {
-    const record = (await server.api<RecordLink[]>('GET', `/${kind}`)).find((each) => each.name === name)!
-    await page.goto(`/${kind}/${record.id}`)
-    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
-    await page.waitForLoadState('networkidle')
-    await check(page)
-    await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-    await panel(page).getByLabel('Name', { exact: true }).fill('')
-    await panel(page).getByRole('button', { name: 'Save' }).click()
-    await check(page)
-    await panel(page).getByLabel('Name', { exact: true }).fill(name!)
-    await page.keyboard.press('Escape')
-    await expect(panel(page)).toBeHidden()
-    await page.getByRole('button', { name: 'Delete', exact: true }).first().click()
-    await expect(page.getByRole('alertdialog')).toBeVisible()
-    await page.waitForLoadState('networkidle')
-    await check(page)
-    await page.keyboard.press('Escape')
-  }
-})
-
-test('empty screens pass the automatic checks', async ({ page, server }) => {
-  server.seed('empty')
-  for (const path of ['/', '/organizations', '/contacts', '/deals', '/pipeline']) {
-    await page.goto(path)
-    await page.locator('main .panel').getByRole('button').first().waitFor()
-    await check(page)
-  }
-})
 
 test('a deal can be added with only the keyboard', async ({ page, server }) => {
   server.seed()

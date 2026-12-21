@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Runs before anything is drawn, so that dark mode never shows light first. The key is also in src/lib/mode.ts.
+      if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+    </script>
+    <link rel="stylesheet" href="/src/styles/theme.css" />
   </head>
   <body>
     <div id="root"></div>

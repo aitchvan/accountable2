@@ -64,7 +64,12 @@ export function TimelineList({ entries, showDeals, onEdit, onDelete }: TimelineL
               {showDeals && entry.deal && (
                 <>
                   {' on '}
-                  <TextLink to={`/deals/${entry.deal.id}`}>{entry.deal.name}</TextLink>
+                  <TextLink
+                    to={`/deals/${entry.deal.id}`}
+                    className="decoration-link-line underline hover:decoration-current"
+                  >
+                    {entry.deal.name}
+                  </TextLink>
                 </>
               )}
             </p>

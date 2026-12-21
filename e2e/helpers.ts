@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test'
 import { expect } from './fixtures'
 
+export const MODES = ['light', 'dark'] as const
+
+/** Every page opened from now on is in this mode, as if it had been chosen before. */
+export const openIn = (page: Page, mode: (typeof MODES)[number]) =>
+  page.addInitScript((chosen) => localStorage.setItem('accountable-mode', chosen), mode)
+
 export const panel = (page: Page) => page.getByRole('dialog')
 export const row = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name })
 

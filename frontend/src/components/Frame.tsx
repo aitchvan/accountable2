@@ -1,6 +1,7 @@
 import { LayoutDashboard, Users, createLucideIcon } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { ModeToggle } from './ModeToggle'
 
 // Lucide's icons for these look different from the ones in the design.
 const Building = createLucideIcon('building', [
@@ -37,7 +38,7 @@ export function Frame() {
         Skip to content
       </a>
       <aside className="bg-surface px-3">
-        <div className="sticky top-6">
+        <div className="sticky top-0 flex h-screen flex-col py-6">
           <p className="mb-7 px-3 text-[19px] font-semibold tracking-[-0.02em]">Accountable</p>
           <nav aria-label="Sections" className="grid gap-1">
             {SECTIONS.map(({ to, label, icon: Icon }) => (
@@ -56,6 +57,7 @@ export function Frame() {
               </NavLink>
             ))}
           </nav>
+          <ModeToggle />
         </div>
       </aside>
       <main id="content" tabIndex={-1} className="min-w-0 outline-none">

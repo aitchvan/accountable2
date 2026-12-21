@@ -248,7 +248,7 @@ JSON under `/api`. Lists return every record, which suits 500 of each; searching
 
 A table's address also holds its `search`, `sort`, `order` and `status`.
 
-- **Frame:** a fixed sidebar with the five sections and, at the bottom, the dark mode toggle, which has an icon and a label and is always in view. Beside it is a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. A "Skip to content" link appears for keyboard users.
+- **Frame:** a fixed sidebar with the five sections and, at the bottom, the dark mode toggle, which has an icon and a label naming the mode it switches to, and is always in view. Beside it is a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. A "Skip to content" link appears for keyboard users.
 - **Dashboard:** headline figures across the top, then the open pipeline as a band of color with one block per open stage, as wide as its share of the value, then the line chart beside the bar chart, then the funnel across the full width, then follow-ups beside recent activity. Headline figures and the revenue chart are visible at 1280 by 800 without scrolling.
 - **Pipeline:** board totals above six equal columns with solid headings, which fit at 1280 pixels without sideways scrolling. Column headings stay visible while cards scroll. A gap shows where a dragged card will land.
 - **Tables:** search and filter sit above the table and the add button is in the page's header. The headings stay visible. Money and numbers are right-aligned.
@@ -300,6 +300,10 @@ The base colors stay the same. Text on base Sea Green, Marigold and Coral is sti
 | Lost as a label | `#4A6B78` on `#F0F4F5` | `#8FA6AF` on `#04232E` |
 | Lost on the board | `#D3DDE0` with Midnight text, over `#E6ECEE` | `#46585F` with Sea Mist text, over `#12282F` |
 | Messages | Midnight with white text | Sea Mist with Midnight text |
+| Gridlines and hovered buttons | `#E3EAEC` | `#12333F` |
+| Layer behind dialogs and side panels | Midnight at 35% | `#04232E` at 75% |
+| Where a dragged card will land | Cerulean at 16% | `#62C0DF` at 30% |
+| Scrollbars | `#B9C7CC` | `#46585F` |
 
 A lighter shade takes the place of each darker shade, and each tint is dark:
 
@@ -314,6 +318,8 @@ A lighter shade takes the place of each darker shade, and each tint is dark:
 - **Lighter shades** are for colored text on black, the page background or the color's own tint. As the background of a button, heading, label or message, a lighter shade has Midnight text.
 - Won keeps the strongest contrast of the six stages, and Lost is a muted gray that can't be mistaken for it.
 - Text and controls meet the same contrast rules as in light mode (G5).
+- Menus, dialogs, side panels and a card being dragged have a faint Sea Mist glow, because a dark shadow can't be seen on black. Panels and cards have no shadow.
+- A link inside a sentence is underlined, because its color is too close to the text around it.
 
 **Charts**
 
