@@ -2,7 +2,7 @@
 
 How to build what `docs/spec.md` describes, using the stack in `docs/TECH_STACK.md`. Codes such as D3 are requirements in the spec, and SC numbers are success criteria in `docs/intent.md`.
 
-The plan assumes **mockup B, Current** (`docs/mockups/b-current.html`), because no choice is written down yet. Choosing A or C changes only the sidebar in phase 1, the board's look in phase 6 and the dashboard's layout in phase 7.
+The plan assumes **mockup B, Current** (`docs/mockups/b-current.html`), which the spec now records. Choosing A or C changes only the sidebar in phase 1, the board's look in phase 6 and the dashboard's layout in phase 7.
 
 ## Files that change
 
@@ -63,7 +63,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 1: Foundations
 
-**Status:** not started
+**Status:** done
 
 1. Before any code, record the chosen mockup and the answers under Risks in the spec.
 2. Set up the packages, `npm run dev` and `npm test`.
@@ -75,7 +75,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 2: Records and rules in the backend
 
-**Status:** not started
+**Status:** done
 
 1. Add, list, open, edit and delete organizations, contacts and deals, with input checks and the counts for the delete dialog.
 2. Put the stage rules, D1 to D9, in `stages.py`. The deal form and the board's move both use it, each in one transaction.
@@ -85,7 +85,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 3: Sample data and dashboard figures
 
-**Status:** not started
+**Status:** done
 
 1. Write the sample data (C4), dated relative to today.
 2. Fill a new database once, using the `app_meta` marker, and add both seed commands (C2, C3).
@@ -95,7 +95,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 4: Tables and forms
 
-**Status:** not started
+**Status:** done
 
 1. Build the shared table, side panel form, delete dialog, picker, messages, and loading, empty and error states.
 2. Use them for Organizations first, then Contacts with its status filter, then Deals.
@@ -105,7 +105,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 5: Record pages and activities
 
-**Status:** not started
+**Status:** done
 
 1. Build the organization, contact and deal pages, with their links and buttons.
 2. Add the timeline, and the form to log, edit and delete activities and set follow-ups.
@@ -115,7 +115,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 6: Pipeline
 
-**Status:** not started
+**Status:** done
 
 1. Build the six columns, cards and totals to match the mockup.
 2. Add dragging with a mouse and a keyboard, with screen reader announcements (L7).
@@ -126,7 +126,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 7: Dashboard
 
-**Status:** not started
+**Status:** done
 
 1. Build the headline figures, the band showing the open pipeline, the line and bar charts, and the funnel to match the mockup.
 2. Add follow-ups that can be marked done, and recent activity.
@@ -136,7 +136,7 @@ The table and record pages come before the pipeline and dashboard because both n
 
 ### Phase 8: Finish and check
 
-**Status:** not started
+**Status:** done, apart from the unticked checks by hand under Proof
 
 1. Go through every screen with an empty database and with 500 of each record.
 2. Go through every screen with a keyboard only, and check contrast.
@@ -227,9 +227,9 @@ Every test also fails on any error in the browser's console.
 
 These need judgment, so passing tests isn't enough.
 
-- [ ] Every section and action used in a real browser, the way a salesperson would, with no console errors (SC8)
-- [ ] Every screen checked by eye at 1280 and 1920 pixels, and against the brand and the mockup (SC7)
-- [ ] A fresh copy starts with one command, then works offline (SC1, G8)
+- [x] Every section and action used in a real browser, the way a salesperson would, with no console errors (SC8)
+- [x] Every screen checked by eye at 1280 and 1920 pixels, and against the brand and the mockup (SC7)
+- [ ] A fresh copy starts with one command, then works offline (SC1, G8). Checked on Windows with downloads blocked and no requests leaving the computer, but not yet with the internet disconnected.
 - [ ] Someone seeing it for the first time takes it for a polished commercial product (SC11, needs another person)
 - [ ] A new user adds a contact, a deal and a follow-up without instructions (SC12, needs another person)
 

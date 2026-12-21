@@ -1,7 +1,40 @@
-The intent has been reviewed and updated (`docs/intent.md`).
+# Status
 
-The spec is drafted (`docs/spec.md`), including the brand. The decisions listed at its top need confirming.
+## Running Accountable
 
-Three mockups of the dashboard and pipeline are in `docs/mockups/`, with screenshots: A Ledger, B Current and C Lookout. The choice isn't written down yet.
+You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv) and Google Chrome.
 
-The plan is drafted (`docs/plan.md`) in eight phases, assuming mockup B. The questions under its Risks need answering before phase 1. No app code has been written yet.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts Accountable and prints the address to open, http://127.0.0.1:5173. The first start downloads packages, so it needs the internet. Press Ctrl+C to stop. |
+| `npm test` | Runs every test. It uses databases of its own, so your data is safe. |
+| `npm run seed` | **Erases everything**, then loads the sample data |
+| `npm run seed:empty` | **Erases everything**, and leaves Accountable empty |
+
+Both seed commands erase without asking, and there's no undo. They work whether or not Accountable is running; refresh the page afterwards. The data is in `data/accountable.db`, so copy that file first to keep a backup.
+
+The sample data is dated relative to the day it's loaded. Run `npm run seed` shortly before a demo.
+
+Restart `npm run dev` after changing the backend. Frontend changes show up by themselves.
+
+## Progress
+
+The intent, spec and plan are agreed, and the design is mockup B, Current. Phases refer to `docs/plan.md`.
+
+- **Phase 1, foundations:** done. Both servers, the database tables, the page frame and all three kinds of test.
+- **Phase 2, records and rules:** done. The API for organizations, contacts, deals, activities and timelines.
+- **Phase 3, sample data and figures:** done. The sample data, both seed commands and the dashboard's figures.
+- **Phase 4, tables and forms:** done. Organizations, Contacts and Deals can be searched, sorted, added, edited and deleted.
+- **Phase 5, record pages and activities:** done. Linked records, timelines and follow-ups.
+- **Phase 6, pipeline:** done. Cards move by mouse or keyboard, and go back if saving fails.
+- **Phase 7, dashboard:** done. Headline figures, charts, funnel, follow-ups and recent activity.
+- **Phase 8, finish and check:** done, apart from the checks below. `npm test` passes and takes about 2 minutes.
+
+The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
+
+## Still to check
+
+- Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
+- Run it on a Mac and on Linux. Everything so far was on Windows.
+- Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help (SC11, SC12).
+- Use it for a week of real work (SC13).

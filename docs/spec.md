@@ -4,25 +4,31 @@ This says what the MVP does and how it's designed. It builds on `docs/intent.md`
 
 ## Concerns
 
-### Decisions to confirm
+### Decisions made
 
-The spec uses the choice given here unless you change it.
+Settled before phase 1 of `docs/plan.md`, using the plan's suggested answers.
+
+- **The design is mockup B, Current** (`docs/mockups/b-current.html`): a white sidebar, the open pipeline as one band of color, and solid column headings on the board. The dashboard follows its order, given under Screens.
+- **Concerns 1 to 6 below are confirmed as written.**
+- **The Won and Lost columns show every deal**, and each column scrolls by itself.
+- **A deal added as Lost has no history, so the funnel counts it as reaching New only.**
+- **When a stage and a close date or probability are saved together, what the user typed wins**, except that Won stays 100%, Lost stays 0% and a closed deal's date can't be in the future.
 
 1. **The brand leaves two color questions open.**
    - **White text on Cerulean and Raspberry is hard to read when small.** Its contrast is 4.0 and 3.6, and WCAG AA (G5) asks for 4.5. Small white text goes on a darker shade of each instead.
    - **The brand has five colors for six stages.** Raspberry would be fifth, for Won, but it's also the alert color and would make a win look like a problem. Won uses Midnight, Lost uses gray, and Raspberry is kept for late, overdue and errors.
-2. **The three assumptions in the intent are still unconfirmed.** Only names are required, a contact's timeline includes the deals where they're the main contact, and a reopened deal keeps its close date. With the last one, a deal reopened a day or more after it closed shows as late immediately.
+2. **The three assumptions in the intent are confirmed.** Only names are required, a contact's timeline includes the deals where they're the main contact, and a reopened deal keeps its close date. With the last one, a deal reopened a day or more after it closed shows as late immediately.
 3. **"How much value reaches each stage" has several meanings.** Here, a deal counts in its current stage and every stage before it. A lost deal counts up to the stage it was lost from. The funnel covers all deals, whatever their date.
 4. **The usual probabilities aren't in the intent.** The spec uses New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%. Won and Lost are fixed, because any other figure would make expected revenue wrong.
 5. **A follow-up has no text of its own.** The dashboard task shows the activity's description, so "Discussed pricing" may not say what to do next. A separate "next step" field would fix this, but it isn't in the intent, so it's left out.
-6. **There's no command for the empty start in `docs/TECH_STACK.md`.** The spec calls it `npm run seed:empty`.
+6. **The empty start needs a command.** It's `npm run seed:empty`, now listed in `docs/TECH_STACK.md`.
 
 ### Risks
 
 7. **Resetting can destroy real data.** `npm run seed` and `npm run seed:empty` erase everything without asking, as the intent describes. Before the week of real use, consider having them save a backup copy first.
 8. **Sample data gets old.** Its dates are set relative to the day it's loaded, so after a few weeks most follow-ups are overdue. Run `npm run seed` shortly before a demo.
 9. **There are no database migrations.** Changing the tables after a salesperson has entered real data would need a migration. Add a migration tool, such as Alembic, with the first such change.
-10. **Six pipeline columns are tight on a small laptop.** They fit at 1280 pixels wide only with compact cards. The mockups should test this first.
+10. **Six pipeline columns are tight on a small laptop.** They fit at 1280 pixels wide only with compact cards, as mockup B shows.
 11. **The first start needs the internet** to download the packages, and needs Node.js and uv to be installed. After that the app works offline.
 
 ## Requirements
@@ -226,7 +232,7 @@ JSON under `/api`. Lists return every record, which suits 500 of each; searching
 | `/pipeline` | Board |
 
 - **Frame:** a fixed sidebar with the five sections, and a header with the page title and its main action.
-- **Dashboard:** headline figures across the top, then the line chart beside the bar chart, then the funnel beside the open pipeline, then follow-ups beside recent activity. Headline figures and the revenue chart are visible at 1280 by 800 without scrolling.
+- **Dashboard:** headline figures across the top, then the open pipeline as a band of color with one block per open stage, then the line chart beside the bar chart, then the funnel across the full width, then follow-ups beside recent activity. Headline figures and the revenue chart are visible at 1280 by 800 without scrolling.
 - **Pipeline:** board totals above six equal columns, which fit at 1280 pixels without sideways scrolling. Column headings stay visible while cards scroll. A gap shows where a dragged card will land.
 - **Tables:** search, filter and add sit above the table, and the headings stay visible. Money and numbers are right-aligned.
 - **Record pages:** details on the left, timeline or linked records on the right, with the activity form at the top of the timeline.
@@ -284,7 +290,7 @@ From the `brand` skill, which wins if the two ever differ. The darker shades, ti
 - No panel or card has a border on one edge, including to show a card's stage or lateness, and there's no line across the top of the page.
 - Buttons and inputs have 8-pixel corners. Inputs do have an outline, `#6B8791`, so they can be seen on white.
 - Spacing is in steps of 4 pixels: 24 between panels and 20 inside them, with 12 inside pipeline cards.
-- The sidebar is either white with Midnight text or Midnight with Sea Mist text. The mockups should try both.
+- The sidebar is white with Midnight text, and the current section has a Sea Green tint.
 
 **Logo**
 
