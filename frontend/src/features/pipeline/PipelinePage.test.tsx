@@ -31,7 +31,10 @@ function open() {
 }
 
 const column = (stage: Stage) => screen.getByRole('region', { name: stage })
-const cards = (stage: Stage) => within(column(stage)).queryAllByRole('link').map((link) => link.textContent)
+const cards = (stage: Stage) =>
+  within(column(stage))
+    .queryAllByRole('link')
+    .map((link) => link.textContent)
 const grip = (name: string) => screen.getByRole('button', { name: `Move ${name}` })
 const boardTotals = () => screen.getAllByRole('definition').map((each) => each.textContent)
 
@@ -103,7 +106,11 @@ it('announces each step, and Escape puts the card back', async () => {
   await screen.findByText('Alpha')
   grip('Alpha').focus()
   expect(grip('Alpha')).toHaveAccessibleDescription(/Press Space to pick up/)
-  const said = () => screen.getAllByRole('status').map((each) => each.textContent).join()
+  const said = () =>
+    screen
+      .getAllByRole('status')
+      .map((each) => each.textContent)
+      .join()
   await user.keyboard('[Space]')
   expect(said()).toContain('Alpha picked up from New, position 1 of 2.')
   await user.keyboard('{ArrowDown}')

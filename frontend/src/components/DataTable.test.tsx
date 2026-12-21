@@ -8,9 +8,32 @@ const names = () => screen.getAllByRole('rowheader').map((cell) => cell.textCont
 const heading = (name: string) => screen.getByRole('columnheader', { name })
 
 const DEALS = [
-  deal({ name: 'alpha', stage: 'Won', value_cents: 900_00, probability: 100, close_date: '2026-03-02', organization_name: 'Corbel Health', organization_id: 1 }),
-  deal({ name: 'Bravo', stage: 'New', value_cents: 1_000_00, close_date: null, contact_name: 'Tomas Wren', contact_id: 2 }),
-  deal({ name: 'charlie', stage: 'Proposal', value_cents: 50, probability: 50, close_date: '2026-01-05', is_late: true, days_late: 12 }),
+  deal({
+    name: 'alpha',
+    stage: 'Won',
+    value_cents: 900_00,
+    probability: 100,
+    close_date: '2026-03-02',
+    organization_name: 'Corbel Health',
+    organization_id: 1,
+  }),
+  deal({
+    name: 'Bravo',
+    stage: 'New',
+    value_cents: 1_000_00,
+    close_date: null,
+    contact_name: 'Tomas Wren',
+    contact_id: 2,
+  }),
+  deal({
+    name: 'charlie',
+    stage: 'Proposal',
+    value_cents: 50,
+    probability: 50,
+    close_date: '2026-01-05',
+    is_late: true,
+    days_late: 12,
+  }),
 ]
 const CONTACTS = [
   contact({ name: 'Ana', status: 'Customer', email: 'ana@example.com' }),

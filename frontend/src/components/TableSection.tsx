@@ -22,7 +22,12 @@ type TableSectionProps<T> = {
 
 /** A section's table, with its loading, error and empty states. */
 export function TableSection<T extends { id: number; name: string }>({
-  title, one, query, empty, onAdd, ...table
+  title,
+  one,
+  query,
+  empty,
+  onAdd,
+  ...table
 }: TableSectionProps<T>) {
   const what = `${one}s`
   const add = (

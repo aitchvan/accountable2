@@ -6,7 +6,16 @@ import { OPEN_STAGES, totals } from './deals'
 
 const DEALS = [
   deal({ id: 1, stage: 'New', position: 0, value_cents: 10_001, probability: 10 }),
-  deal({ id: 2, stage: 'New', position: 1, value_cents: 20_000, probability: 35, close_date: '2026-12-01', is_late: true, days_late: 20 }),
+  deal({
+    id: 2,
+    stage: 'New',
+    position: 1,
+    value_cents: 20_000,
+    probability: 35,
+    close_date: '2026-12-01',
+    is_late: true,
+    days_late: 20,
+  }),
   deal({ id: 3, stage: 'New', position: 2, value_cents: 30_000 }),
   deal({ id: 4, stage: 'Proposal', position: 5, value_cents: 40_000, probability: 50 }),
 ]
@@ -37,12 +46,24 @@ it('moves a card to another column with its usual probability', () => {
   const moved = applyMove(DEALS, { id: 2, stage: 'Proposal', before_id: 4 }, TODAY)
   expect(ids(moved, 'New')).toEqual([1, 3])
   expect(ids(moved, 'Proposal')).toEqual([2, 4])
-  expect(find(moved, 2)).toMatchObject({ stage: 'Proposal', probability: 50, expected_cents: 10_000, is_late: true, days_late: 20 })
+  expect(find(moved, 2)).toMatchObject({
+    stage: 'Proposal',
+    probability: 50,
+    expected_cents: 10_000,
+    is_late: true,
+    days_late: 20,
+  })
 })
 
 it('dates a closed card today, and it stops being late', () => {
   const moved = find(applyMove(DEALS, { id: 2, stage: 'Won', before_id: null }, TODAY), 2)
-  expect(moved).toMatchObject({ probability: 100, close_date: TODAY, is_late: false, days_late: 0, expected_cents: 20_000 })
+  expect(moved).toMatchObject({
+    probability: 100,
+    close_date: TODAY,
+    is_late: false,
+    days_late: 0,
+    expected_cents: 20_000,
+  })
   const reopened = find(applyMove([moved], { id: 2, stage: 'New', before_id: null }, '2026-12-23'), 2)
   expect(reopened).toMatchObject({ probability: 10, close_date: TODAY, is_late: true, days_late: 2 })
 })
@@ -61,5 +82,9 @@ it('ignores a deal that has gone, and goes to the bottom when the card below has
 it('adds up exactly, for open deals only', () => {
   const open = (deals: Deal[]) => totals(deals.filter((each) => OPEN_STAGES.includes(each.stage)))
   expect(open(DEALS)).toEqual({ count: 4, value: 100_001, expected: 31_000.1 })
-  expect(open(applyMove(DEALS, { id: 4, stage: 'Won', before_id: null }, TODAY))).toEqual({ count: 3, value: 60_001, expected: 11_000.1 })
+  expect(open(applyMove(DEALS, { id: 4, stage: 'Won', before_id: null }, TODAY))).toEqual({
+    count: 3,
+    value: 60_001,
+    expected: 11_000.1,
+  })
 })

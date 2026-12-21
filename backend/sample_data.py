@@ -44,7 +44,9 @@ Whitcombe Paper | Manufacturing | | Louise Whitcombe, Director
 """
 
 # Contacts who don't belong to an organization.
-INDEPENDENT = "Felix Marlowe, Consultant; Rosa Bianchi, Architect; Theo Lang, Photographer; Anya Sokolova, Event Planner"
+INDEPENDENT = (
+    "Felix Marlowe, Consultant; Rosa Bianchi, Architect; Theo Lang, Photographer; Anya Sokolova, Event Planner"
+)
 
 # Name | organization | dollars | stage | close date | probability set by hand, or the stage a lost deal came from
 DEALS = """

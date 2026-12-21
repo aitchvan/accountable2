@@ -22,7 +22,12 @@ it('starts as a lead at the organization it was given', async () => {
   await user.click(screen.getByRole('button', { name: 'Add contact' }))
   await waitFor(() => expect(api.sent('POST')).toHaveLength(1))
   expect(api.sent('POST')[0]!.body).toEqual({
-    name: 'Ana', email: null, phone: null, job_title: null, status: 'Lead', organization_id: 7,
+    name: 'Ana',
+    email: null,
+    phone: null,
+    job_title: null,
+    status: 'Lead',
+    organization_id: 7,
   })
 })
 

@@ -21,8 +21,10 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
           return (
             <div key={stage.stage} className="group relative min-w-0">
               <svg
-                viewBox={`0 0 ${next ? 100 : BLOCK} ${HEIGHT}`} preserveAspectRatio="none"
-                className="block w-full" style={{ height: HEIGHT }}
+                viewBox={`0 0 ${next ? 100 : BLOCK} ${HEIGHT}`}
+                preserveAspectRatio="none"
+                className="block w-full"
+                style={{ height: HEIGHT }}
               >
                 <path d={`M0 ${top(stage)}H${BLOCK}V${HEIGHT}H0z`} fill={fill} />
                 {next && <path d={`M${BLOCK} ${top(stage)}L100 ${top(next)}V${HEIGHT}H${BLOCK}z`} fill={faint} />}

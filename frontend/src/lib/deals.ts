@@ -9,7 +9,12 @@ export const OPEN_STAGES = STAGES.slice(0, 4)
 export const STATUSES: Status[] = ['Lead', 'Qualified', 'Customer']
 
 export const USUAL_PROBABILITY: Record<Stage, number> = {
-  New: 10, Qualified: 25, Proposal: 50, Negotiation: 75, Won: 100, Lost: 0,
+  New: 10,
+  Qualified: 25,
+  Proposal: 50,
+  Negotiation: 75,
+  Won: 100,
+  Lost: 0,
 }
 
 export const isClosed = (stage: Stage) => stage === 'Won' || stage === 'Lost'
@@ -21,7 +26,11 @@ export function enterStage(deal: Deal, stage: Stage, today = todayDate()): Deal 
   const close_date = isClosed(stage) ? today : deal.close_date
   const days_late = !isClosed(stage) && close_date ? Math.max(0, daysBetween(close_date, today)) : 0
   return {
-    ...deal, stage, probability, close_date, days_late,
+    ...deal,
+    stage,
+    probability,
+    close_date,
+    days_late,
     is_late: days_late > 0,
     expected_cents: (deal.value_cents * probability) / 100,
   }

@@ -43,7 +43,11 @@ function Contacts({ organization }: { organization: OrganizationDetail }) {
     <Panel
       title="Contacts"
       action={
-        <Button look="plain" className="py-1.5" onClick={() => forms.add('contact', { organization_id: organization.id })}>
+        <Button
+          look="plain"
+          className="py-1.5"
+          onClick={() => forms.add('contact', { organization_id: organization.id })}
+        >
           <Plus size={15} aria-hidden />
           Add contact
         </Button>

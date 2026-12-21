@@ -9,7 +9,10 @@ export const names = (page: Page) => page.getByRole('rowheader').allInnerTexts()
 
 export async function pick(page: Page, label: string, name: string) {
   await panel(page).getByLabel(label, { exact: true }).click()
-  await page.getByPlaceholder(/^Search/).last().fill(name)
+  await page
+    .getByPlaceholder(/^Search/)
+    .last()
+    .fill(name)
   await page.getByRole('option', { name }).click()
 }
 

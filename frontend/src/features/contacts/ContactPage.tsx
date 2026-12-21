@@ -20,7 +20,10 @@ export const ContactPage = () => (
             <Detail label="Job title">{contact.job_title}</Detail>
             <Detail label="Email">
               {contact.email && (
-                <a href={`mailto:${encodeURIComponent(contact.email).replace('%40', '@')}`} className="text-info-dark hover:underline">
+                <a
+                  href={`mailto:${encodeURIComponent(contact.email).replace('%40', '@')}`}
+                  className="text-info-dark hover:underline"
+                >
                   {contact.email}
                 </a>
               )}

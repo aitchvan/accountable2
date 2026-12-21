@@ -25,7 +25,8 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   }
   if (response.status === 204) return undefined as T
   // The server explains input it refuses and records it can't find. Anything else is a fault.
-  if (!response.ok && response.status !== 404 && response.status !== 422) throw new ApiError(response.status, NOT_RUNNING)
+  if (!response.ok && response.status !== 404 && response.status !== 422)
+    throw new ApiError(response.status, NOT_RUNNING)
   const answer = await response.json().catch(() => null)
   if (response.ok) return answer as T
   throw new ApiError(response.status, answer?.message ?? NOT_RUNNING, answer?.errors)

@@ -12,7 +12,9 @@ export function DueLabel({ entry, today = todayDate() }: { entry: ActivityEntry;
   if (!entry.follow_up_date) return null
   if (!entry.done && entry.days_overdue > 0) return <AlertLabel>Overdue {plural(entry.days_overdue, 'day')}</AlertLabel>
   if (!entry.done && entry.follow_up_date === today) return <TodayLabel />
-  return <span className="num text-small text-ink-soft whitespace-nowrap">{shortDate(entry.follow_up_date, today)}</span>
+  return (
+    <span className="num text-small text-ink-soft whitespace-nowrap">{shortDate(entry.follow_up_date, today)}</span>
+  )
 }
 
 /** Marks a follow-up done, or not done again. */

@@ -11,7 +11,10 @@ import { nameRule } from '../rules'
 
 const rules = z.object({
   name: nameRule,
-  website: z.string().trim().refine((text) => !text || websiteLink(text), 'Enter a web address such as example.com.'),
+  website: z
+    .string()
+    .trim()
+    .refine((text) => !text || websiteLink(text), 'Enter a web address such as example.com.'),
   industry: z.string().max(200, 'Use 200 characters or fewer.'),
   notes: z.string(),
 })
@@ -52,7 +55,12 @@ export function OrganizationForm({ organization, onClose }: OrganizationFormProp
       onClose={onClose}
     >
       <InputField label="Name" error={errors.name?.message} required {...form.register('name')} />
-      <InputField label="Website" placeholder="example.com" error={errors.website?.message} {...form.register('website')} />
+      <InputField
+        label="Website"
+        placeholder="example.com"
+        error={errors.website?.message}
+        {...form.register('website')}
+      />
       <InputField label="Industry" error={errors.industry?.message} {...form.register('industry')} />
       <TextField label="Notes" rows={5} error={errors.notes?.message} {...form.register('notes')} />
     </SidePanelForm>

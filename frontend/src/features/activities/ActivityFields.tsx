@@ -16,7 +16,10 @@ export const activityRules = z.object({
   occurred_at: z
     .string()
     .min(1, 'Enter when it happened.')
-    .refine((text) => !text || new Date(text) <= new Date(), "This can't be in the future. Use a follow-up date for what comes next."),
+    .refine(
+      (text) => !text || new Date(text) <= new Date(),
+      "This can't be in the future. Use a follow-up date for what comes next.",
+    ),
   follow_up_date: z.string(),
   done: z.boolean(),
 })

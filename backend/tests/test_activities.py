@@ -83,7 +83,11 @@ def test_timelines_run_newest_first_and_mix_stage_changes(api, make):
     make.activity(deal_id=deal["id"], description="older", occurred_at="2026-12-01T09:00:00")
     api.patch(f"/api/deals/{deal['id']}", json={"stage": "Won"})
     make.activity(deal_id=deal["id"], description="old", occurred_at="2026-12-20T09:00:00")
-    assert [entry["description"] or entry["to_stage"] for entry in timeline(api, "deals", deal)] == ["Won", "old", "older"]
+    assert [entry["description"] or entry["to_stage"] for entry in timeline(api, "deals", deal)] == [
+        "Won",
+        "old",
+        "older",
+    ]
 
 
 def test_a_contacts_timeline_includes_their_current_deals(api, make):

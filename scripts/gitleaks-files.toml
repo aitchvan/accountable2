@@ -1,0 +1,13 @@
+# For scanning the files on disk. It skips what git ignores: .env, where secrets belong, and installed or
+# generated files. The scan of the git history doesn't use this, so a committed .env would still be caught.
+title = "Files on disk"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignored by git"
+paths = [
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])(\.git|\.venv|node_modules|dist|coverage|test-results|__pycache__|\.ruff_cache|\.pytest_cache)[\\/]''',
+]

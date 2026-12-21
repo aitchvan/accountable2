@@ -45,7 +45,7 @@ metadata = MetaData()
 
 # SQLite would give a deleted record's id to the next one added, so its old address would open the wrong
 # record. Postgres never does, and ignores this.
-NEVER_REUSE_IDS = {"sqlite_autoincrement": True}
+NEVER_REUSE_IDS = True
 
 
 def _id() -> Column:
@@ -69,7 +69,7 @@ organizations = Table(
     Column("website", String(500)),
     Column("industry", String(200)),
     Column("notes", Text),
-    **NEVER_REUSE_IDS,
+    sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 
 contacts = Table(
@@ -83,7 +83,7 @@ contacts = Table(
     Column("job_title", String(200)),
     Column("status", String(20), nullable=False),
     _link("organization_id", "organizations.id", "SET NULL"),
-    **NEVER_REUSE_IDS,
+    sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(STATUSES), name="contact_status"))
 
@@ -100,7 +100,7 @@ deals = Table(
     Column("position", Integer, nullable=False),
     _link("organization_id", "organizations.id", "SET NULL"),
     _link("contact_id", "contacts.id", "SET NULL"),
-    **NEVER_REUSE_IDS,
+    sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="deal_stage"))
 deals.append_constraint(CheckConstraint(deals.c.value_cents >= 0, name="deal_value"))
@@ -118,7 +118,7 @@ activities = Table(
     Column("done", Boolean, nullable=False, server_default=false()),
     _link("contact_id", "contacts.id", "CASCADE"),
     _link("deal_id", "deals.id", "CASCADE"),
-    **NEVER_REUSE_IDS,
+    sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 activities.append_constraint(CheckConstraint(activities.c.type.in_(ACTIVITY_TYPES), name="activity_type"))
 activities.append_constraint(

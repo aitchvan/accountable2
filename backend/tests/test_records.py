@@ -49,7 +49,11 @@ def test_an_edit_leaves_other_fields_alone(api, make):
     organization = make.organization(website="halden.example.com", industry="Logistics", notes="Two depots")
     edited = api.patch(f"/api/organizations/{organization['id']}", json={"industry": " "}).json()
     assert edited["industry"] is None
-    assert (edited["name"], edited["website"], edited["notes"]) == ("Halden Freight", "halden.example.com", "Two depots")
+    assert (edited["name"], edited["website"], edited["notes"]) == (
+        "Halden Freight",
+        "halden.example.com",
+        "Two depots",
+    )
 
 
 @pytest.mark.parametrize("email", ["ana", "ana@", "@example.com", "ana@example", "a b@example.com", "ana@example..com"])
@@ -70,7 +74,9 @@ def test_an_unsafe_website_is_refused(api, website):
     assert "website" in errors(api.post("/api/organizations", json={"name": "A", "website": website}))
 
 
-@pytest.mark.parametrize("website", ["example.com", "https://example.com/a?b=c", "http://example.com", "example.com:8080"])
+@pytest.mark.parametrize(
+    "website", ["example.com", "https://example.com/a?b=c", "http://example.com", "example.com:8080"]
+)
 def test_a_website_can_be_typed_without_https(make, website):
     assert make.organization(website=website)["website"] == website
 

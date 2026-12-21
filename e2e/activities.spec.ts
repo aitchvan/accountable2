@@ -9,7 +9,10 @@ for (const kind of ['contact', 'deal'] as const) {
     server.seed('empty')
     const record = await server.api('POST', `/${kind}s`, { name: 'Test record' })
     await server.api('POST', '/activities', {
-      type: 'Note', description: 'An older note', occurred_at: '2026-01-05T10:00:00Z', [`${kind}_id`]: record.id,
+      type: 'Note',
+      description: 'An older note',
+      occurred_at: '2026-01-05T10:00:00Z',
+      [`${kind}_id`]: record.id,
     })
     await page.goto(`/${kind}s/${record.id}`)
 

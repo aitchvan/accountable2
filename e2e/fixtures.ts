@@ -10,6 +10,8 @@ const windows = process.platform === 'win32'
 const python = path.join(root, '.venv', ...(windows ? ['Scripts', 'python.exe'] : ['bin', 'python']))
 const vite = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js')
 
+const LAST_PORT = 30_000
+
 function isFree(port: number): Promise<boolean> {
   return new Promise((resolve) => {
     const server = createServer()
@@ -22,8 +24,8 @@ function isFree(port: number): Promise<boolean> {
  * Two ports that no other worker will choose. Ports the system hands out by itself aren't used, because
  * it can give the same one to a browser's connection before the server has started.
  */
-async function freePorts(worker: number): Promise<[number, number]> {
-  for (let first = 21_000 + worker * 2; first < 30_000; first += 100) {
+async function freePorts(firstPort: number, worker: number): Promise<[number, number]> {
+  for (let first = firstPort + worker * 2; first < LAST_PORT; first += 100) {
     if ((await isFree(first)) && (await isFree(first + 1))) return [first, first + 1]
   }
   throw new Error('No free ports for the end-to-end tests')
@@ -59,8 +61,8 @@ export class Server {
   private apiPort = 0
   url = ''
 
-  async start(worker: number) {
-    const [apiPort, webPort] = await freePorts(worker)
+  async start(firstPort: number, worker: number) {
+    const [apiPort, webPort] = await freePorts(firstPort, worker)
     this.apiPort = apiPort
     this.env = {
       ...process.env,
@@ -71,14 +73,18 @@ export class Server {
     this.url = `http://127.0.0.1:${webPort}`
     // Vite allows one preview of a project unless told that more are meant. Each worker has its own.
     this.frontend = spawn(process.execPath, [vite, 'preview', '--bypass-lock', '--logLevel', 'warn'], {
-      cwd: path.join(root, 'frontend'), env: this.env, stdio: ['ignore', 'ignore', 'inherit'],
+      cwd: path.join(root, 'frontend'),
+      env: this.env,
+      stdio: ['ignore', 'ignore', 'inherit'],
     })
     await Promise.all([this.startBackend(), ready(this.url, this.frontend)])
   }
 
   async startBackend() {
     this.backend = spawn(python, ['-m', 'backend.main'], {
-      cwd: root, env: this.env, stdio: ['ignore', 'ignore', 'inherit'],
+      cwd: root,
+      env: this.env,
+      stdio: ['ignore', 'ignore', 'inherit'],
     })
     await ready(`http://127.0.0.1:${this.apiPort}/api/health`, this.backend)
   }
@@ -93,7 +99,9 @@ export class Server {
   /** Runs `npm run seed`, or `npm run seed:empty`, against this server's database. */
   seed(kind: 'sample' | 'empty' = 'sample') {
     const result = spawnSync(python, ['-m', 'backend.seed', ...(kind === 'empty' ? ['--empty'] : [])], {
-      cwd: root, env: this.env, encoding: 'utf8',
+      cwd: root,
+      env: this.env,
+      encoding: 'utf8',
     })
     if (result.status !== 0) throw new Error(result.stderr)
   }
@@ -105,7 +113,7 @@ export class Server {
     if (result.status !== 0) throw new Error(result.stderr)
   }
 
-  async api<T = any>(method: string, url: string, body?: unknown): Promise<T> {
+  async api<T = { id: number }>(method: string, url: string, body?: unknown): Promise<T> {
     const response = await fetch(`http://127.0.0.1:${this.apiPort}/api${url}`, {
       method,
       headers: { 'content-type': 'application/json' },
@@ -127,12 +135,13 @@ type Fixtures = {
   watch: void
 }
 
-export const test = base.extend<Fixtures, { server: Server }>({
+export const test = base.extend<Fixtures, { firstPort: number; server: Server }>({
+  firstPort: [21_000, { option: true, scope: 'worker' }],
   server: [
-    async ({}, use, { parallelIndex }) => {
+    async ({ firstPort }, use, { parallelIndex }) => {
       const server = new Server()
       try {
-        await server.start(parallelIndex)
+        await server.start(firstPort, parallelIndex)
         await use(server)
       } finally {
         await server.close()
@@ -141,7 +150,7 @@ export const test = base.extend<Fixtures, { server: Server }>({
     { scope: 'worker', timeout: 60_000 },
   ],
   baseURL: async ({ server }, use) => use(server.url),
-  allowedErrors: async ({}, use) => use([]),
+  allowedErrors: [[], { option: true }],
   // Fails the test on any console error, and on any request to another address.
   watch: [
     async ({ page, server, allowedErrors }, use) => {

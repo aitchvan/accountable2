@@ -8,6 +8,9 @@ You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/
 | --- | --- |
 | `npm run dev` | Starts Accountable and prints the address to open, http://127.0.0.1:5173. The first start downloads packages, so it needs the internet. Press Ctrl+C to stop. |
 | `npm test` | Runs every test. It uses databases of its own, so your data is safe. |
+| `npm run check` | Checks formatting, lint, types and leaked secrets, then runs every test. It needs [gitleaks](https://github.com/gitleaks/gitleaks). |
+| `npm run check:quick` | The same, without the end-to-end and speed tests |
+| `npm run format` | Fixes the formatting |
 | `npm run seed` | **Erases everything**, then loads the sample data |
 | `npm run seed:empty` | **Erases everything**, and leaves Accountable empty |
 
@@ -31,6 +34,7 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Phase 8, finish and check:** done, apart from the checks below. `npm test` passes and takes about 2 minutes.
 - **Docs reorganized for future changes:** done. `docs/spec.md` describes the whole product, and each change has a folder in `docs/changes/`.
 - **Coding standards:** done. `docs/STANDARDS.md` says how code should be written, and reviews check changes against it.
+- **Checks:** done. `npm run check` runs them all, and `npm test` now needs at least 80% unit test coverage.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 

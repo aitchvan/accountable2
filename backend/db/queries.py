@@ -25,7 +25,7 @@ def get(conn: Connection, table: Table, record_id: int) -> dict | None:
 
 def add(conn: Connection, table: Table, values: dict) -> int:
     row = {"created_at": clock.now()} | values
-    return conn.execute(insert(table).values(**row)).inserted_primary_key[0]
+    return conn.execute(insert(table).values(**row).returning(table.c.id)).scalar_one()
 
 
 def change(conn: Connection, table: Table, record_id: int, values: dict) -> None:
@@ -38,7 +38,7 @@ def remove(conn: Connection, table: Table, record_id: int) -> None:
 
 
 def count(conn: Connection, table: Table, *conditions) -> int:
-    return conn.scalar(select(func.count()).select_from(table).where(*conditions))
+    return conn.execute(select(func.count()).select_from(table).where(*conditions)).scalar_one()
 
 
 def clear(conn: Connection) -> None:

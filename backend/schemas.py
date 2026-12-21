@@ -105,6 +105,7 @@ class Input(BaseModel):
 
 
 # In the Patch classes every field can be left out, so their defaults are never used.
+UNUSED_MOMENT = datetime.min.replace(tzinfo=UTC)
 
 
 class OrganizationInput(Input):
@@ -153,7 +154,7 @@ class MoveInput(Input):
 class ActivityPatch(Input):
     type: ActivityType = "Note"
     description: LongText = None
-    occurred_at: OccurredAt = None
+    occurred_at: OccurredAt = UNUSED_MOMENT
     follow_up_date: OptionalDate = None
     done: bool = False
 

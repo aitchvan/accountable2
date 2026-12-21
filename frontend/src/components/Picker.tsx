@@ -57,7 +57,11 @@ export function Picker({ value, choices, onChange, none, what, ...control }: Pic
         if (next) setSearch('')
       }}
     >
-      <Popover.Trigger type="button" className={`${inputLook} flex items-center justify-between gap-2 text-left`} {...control}>
+      <Popover.Trigger
+        type="button"
+        className={`${inputLook} flex items-center justify-between gap-2 text-left`}
+        {...control}
+      >
         <span className={`truncate ${chosen ? '' : 'text-ink-soft'}`}>{chosen?.name ?? none}</span>
         <ChevronDown size={16} className="text-ink-soft flex-none" aria-hidden />
       </Popover.Trigger>
@@ -83,7 +87,9 @@ export function Picker({ value, choices, onChange, none, what, ...control }: Pic
                   {matches.length - SHOWN} more. Type to narrow the list.
                 </p>
               )}
-              {matches.length === 0 && <Command.Empty className="text-ink-soft px-2.5 py-2">No {what} match</Command.Empty>}
+              {matches.length === 0 && (
+                <Command.Empty className="text-ink-soft px-2.5 py-2">No {what} match</Command.Empty>
+              )}
             </Command.List>
           </Command>
         </Popover.Content>

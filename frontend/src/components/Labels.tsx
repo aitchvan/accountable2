@@ -13,12 +13,37 @@ const STAGE_LOOKS: Record<Stage, string> = {
 
 /** A stage's solid color with readable text on it, and its tint, for the board and dashboard. */
 export const STAGE_COLORS: Record<Stage, { solid: string; tint: string; fill: string; faint: string }> = {
-  New: { solid: 'bg-primary text-ink', tint: 'bg-primary-tint', fill: 'var(--color-primary)', faint: 'var(--color-primary-tint)' },
-  Qualified: { solid: 'bg-secondary text-ink', tint: 'bg-secondary-tint', fill: 'var(--color-secondary)', faint: 'var(--color-secondary-tint)' },
-  Proposal: { solid: 'bg-tertiary text-ink', tint: 'bg-tertiary-tint', fill: 'var(--color-tertiary)', faint: 'var(--color-tertiary-tint)' },
+  New: {
+    solid: 'bg-primary text-ink',
+    tint: 'bg-primary-tint',
+    fill: 'var(--color-primary)',
+    faint: 'var(--color-primary-tint)',
+  },
+  Qualified: {
+    solid: 'bg-secondary text-ink',
+    tint: 'bg-secondary-tint',
+    fill: 'var(--color-secondary)',
+    faint: 'var(--color-secondary-tint)',
+  },
+  Proposal: {
+    solid: 'bg-tertiary text-ink',
+    tint: 'bg-tertiary-tint',
+    fill: 'var(--color-tertiary)',
+    faint: 'var(--color-tertiary-tint)',
+  },
   // Small white text needs the darker Cerulean.
-  Negotiation: { solid: 'bg-info-dark text-ink-inverse', tint: 'bg-info-tint', fill: 'var(--color-info)', faint: 'var(--color-info-tint)' },
-  Won: { solid: 'bg-ink text-ink-inverse', tint: 'bg-won-tint', fill: 'var(--color-ink)', faint: 'var(--color-won-tint)' },
+  Negotiation: {
+    solid: 'bg-info-dark text-ink-inverse',
+    tint: 'bg-info-tint',
+    fill: 'var(--color-info)',
+    faint: 'var(--color-info-tint)',
+  },
+  Won: {
+    solid: 'bg-ink text-ink-inverse',
+    tint: 'bg-won-tint',
+    fill: 'var(--color-ink)',
+    faint: 'var(--color-won-tint)',
+  },
   Lost: { solid: 'bg-lost text-ink', tint: 'bg-lost-tint', fill: 'var(--color-lost)', faint: 'var(--color-lost-tint)' },
 }
 
@@ -29,14 +54,18 @@ const STATUS_LOOKS: Record<Status, string> = {
 }
 
 export const Label = ({ look, children }: { look: string; children: ReactNode }) => (
-  <span className={`rounded-label text-small inline-block px-[7px] py-[5px] leading-none font-semibold whitespace-nowrap ${look}`}>
+  <span
+    className={`rounded-label text-small inline-block px-[7px] py-[5px] leading-none font-semibold whitespace-nowrap ${look}`}
+  >
     {children}
   </span>
 )
 
 export const StageLabel = ({ stage }: { stage: Stage }) => <Label look={STAGE_LOOKS[stage]}>{stage}</Label>
 export const StatusLabel = ({ status }: { status: Status }) => <Label look={STATUS_LOOKS[status]}>{status}</Label>
-export const AlertLabel = ({ children }: { children: ReactNode }) => <Label look="bg-alert-tint text-alert-dark">{children}</Label>
+export const AlertLabel = ({ children }: { children: ReactNode }) => (
+  <Label look="bg-alert-tint text-alert-dark">{children}</Label>
+)
 export const TodayLabel = () => <Label look="bg-secondary-tint text-secondary-dark">Today</Label>
 
 export const lateText = (deal: Deal) => (deal.is_late ? `Late ${plural(deal.days_late, 'day')}` : '')

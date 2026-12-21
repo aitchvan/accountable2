@@ -72,8 +72,13 @@ it('sends what was typed', async () => {
   await user.click(screen.getByRole('button', { name: 'Add deal' }))
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(api.sent('POST')[0]!.body).toEqual({
-    name: 'Ward scheduling', organization_id: 1, contact_id: null, stage: 'New',
-    value_cents: 1_250_050, probability: 10, close_date: null,
+    name: 'Ward scheduling',
+    organization_id: 1,
+    contact_id: null,
+    stage: 'New',
+    value_cents: 1_250_050,
+    probability: 10,
+    close_date: null,
   })
   expect(screen.getByText('Deal added')).toBeVisible()
 })

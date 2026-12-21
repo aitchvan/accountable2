@@ -1,6 +1,15 @@
 import {
-  columnFacetingFeature, columnFilteringFeature, createFacetedRowModel, createFacetedUniqueValues, createFilteredRowModel,
-  createSortedRowModel, globalFilteringFeature, rowSortingFeature, tableFeatures, useTable, type ColumnDef,
+  columnFacetingFeature,
+  columnFilteringFeature,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
+  createFilteredRowModel,
+  createSortedRowModel,
+  globalFilteringFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from 'lucide-react'
 import { memo, useDeferredValue, useMemo, type ReactNode } from 'react'
@@ -55,9 +64,19 @@ function compare(a: unknown, b: unknown): number {
 }
 
 export function DataTable<T extends { id: number; name: string }>({
-  what, rows, columns, firstSort, filter, onEdit, onDelete,
+  what,
+  rows,
+  columns,
+  firstSort,
+  filter,
+  onEdit,
+  onDelete,
 }: DataTableProps<T>) {
-  const address = useTableAddress(columns.map((column) => column.id), firstSort, filter?.options)
+  const address = useTableAddress(
+    columns.map((column) => column.id),
+    firstSort,
+    filter?.options,
+  )
   const definitions = useMemo(
     () =>
       columns.map((column): ColumnDef<typeof features, T> => {
@@ -118,7 +137,8 @@ export function DataTable<T extends { id: number; name: string }>({
                 onClick={() => address.setFilter(option)}
                 className="rounded-control text-ink-soft hover:bg-line aria-pressed:bg-primary-tint aria-pressed:text-ink px-3 py-2 font-medium aria-pressed:font-semibold"
               >
-                {option || 'All'} <span className="num text-small">{option ? (counts.get(option) ?? 0) : counts.get('')}</span>
+                {option || 'All'}{' '}
+                <span className="num text-small">{option ? (counts.get(option) ?? 0) : counts.get('')}</span>
               </button>
             ))}
           </div>

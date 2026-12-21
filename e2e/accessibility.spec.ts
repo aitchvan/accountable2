@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import type { RecordLink } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
 import { expectMessage, panel } from './helpers'
 
@@ -7,12 +8,24 @@ async function check(page: Page) {
   // Colors are measured wrongly while something is still fading in.
   await page.waitForFunction(() => document.getAnimations().every((each) => each.playState !== 'running'))
   const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html).slice(0, 3).join(' | ')}`)).toEqual([])
+  expect(
+    violations.map(
+      ({ id, nodes }) =>
+        `${id}: ${nodes
+          .map((node) => node.html)
+          .slice(0, 3)
+          .join(' | ')}`,
+    ),
+  ).toEqual([])
 }
 
 const SCREENS = {
-  '/': 'Recent activity', '/organizations': 'Halden Freight', '/contacts': 'Priya Nandan',
-  '/deals': 'Ward scheduling', '/pipeline': 'Ward scheduling', '/nowhere': 'Not found',
+  '/': 'Recent activity',
+  '/organizations': 'Halden Freight',
+  '/contacts': 'Priya Nandan',
+  '/deals': 'Ward scheduling',
+  '/pipeline': 'Ward scheduling',
+  '/nowhere': 'Not found',
 }
 
 for (const [path, text] of Object.entries(SCREENS)) {
@@ -26,8 +39,12 @@ for (const [path, text] of Object.entries(SCREENS)) {
 
 test('record pages, forms and dialogs pass the automatic checks', async ({ page, server }) => {
   server.seed()
-  for (const [kind, name] of [['organizations', 'Halden Freight'], ['contacts', 'Priya Nandan'], ['deals', 'Ward scheduling']]) {
-    const record = (await server.api<any[]>('GET', `/${kind}`)).find((each) => each.name === name)
+  for (const [kind, name] of [
+    ['organizations', 'Halden Freight'],
+    ['contacts', 'Priya Nandan'],
+    ['deals', 'Ward scheduling'],
+  ]) {
+    const record = (await server.api<RecordLink[]>('GET', `/${kind}`)).find((each) => each.name === name)!
     await page.goto(`/${kind}/${record.id}`)
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
     await page.waitForLoadState('networkidle')
@@ -67,15 +84,23 @@ test('a deal can be added with only the keyboard', async ({ page, server }) => {
     for (let press = 0; press < 40; press++) {
       await keyboard.press('Tab')
       const focused = page.locator(':focus')
-      const found = await focused.evaluate((element: HTMLElement & { labels?: NodeListOf<HTMLLabelElement> }) =>
-        element.getAttribute('aria-label') ?? element.labels?.[0]?.textContent ?? element.textContent, null, { timeout: 500 },
-      ).catch(() => '')
+      const found = await focused
+        .evaluate(
+          (element: HTMLElement & { labels?: NodeListOf<HTMLLabelElement> }) =>
+            element.getAttribute('aria-label') ?? element.labels?.[0]?.textContent ?? element.textContent,
+          null,
+          { timeout: 500 },
+        )
+        .catch(() => '')
       if (found?.trim() === name) {
         // Whatever has the focus must show it.
-        expect(await focused.evaluate((element) => {
-          const { outlineStyle, boxShadow } = getComputedStyle(element)
-          return outlineStyle !== 'none' || boxShadow !== 'none'
-        }), `${name} shows its focus`).toBe(true)
+        expect(
+          await focused.evaluate((element) => {
+            const { outlineStyle, boxShadow } = getComputedStyle(element)
+            return outlineStyle !== 'none' || boxShadow !== 'none'
+          }),
+          `${name} shows its focus`,
+        ).toBe(true)
         return
       }
     }

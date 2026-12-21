@@ -18,7 +18,11 @@ export function DashboardPage() {
   if (!data) {
     return (
       <Page title="Dashboard">
-        {error ? <LoadError what="the dashboard" onRetry={() => void refetch()} /> : <Loading what="the dashboard" rows={12} />}
+        {error ? (
+          <LoadError what="the dashboard" onRetry={() => void refetch()} />
+        ) : (
+          <Loading what="the dashboard" rows={12} />
+        )}
       </Page>
     )
   }
@@ -107,8 +111,8 @@ function Welcome() {
       <div className="panel px-5 py-20 text-center">
         <p className="font-serif text-[40px] leading-tight">Every deal, and what to do next.</p>
         <p className="text-ink-soft mx-auto mt-2 mb-6 max-w-md text-balance">
-          Your pipeline, revenue and follow-ups will show here. Start with a company you sell to, a person you know there,
-          or a deal you're working on.
+          Your pipeline, revenue and follow-ups will show here. Start with a company you sell to, a person you know
+          there, or a deal you're working on.
         </p>
         <div className="flex justify-center gap-3">
           <Button onClick={() => forms.add('deal')}>Add deal</Button>

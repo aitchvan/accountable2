@@ -6,12 +6,26 @@ import { fakeApi, renderApp } from '../../test/app'
 import { Timeline } from './Timeline'
 
 const activity = (values: Partial<ActivityEntry> = {}): ActivityEntry => ({
-  kind: 'activity', id: 1, at: '2026-05-03T09:00:00Z', contact: null, deal: null, type: 'Call',
-  description: 'Talked prices', follow_up_date: null, done: false, days_overdue: 0, ...values,
+  kind: 'activity',
+  id: 1,
+  at: '2026-05-03T09:00:00Z',
+  contact: null,
+  deal: null,
+  type: 'Call',
+  description: 'Talked prices',
+  follow_up_date: null,
+  done: false,
+  days_overdue: 0,
+  ...values,
 })
 const change: StageChangeEntry = {
-  kind: 'stage_change', id: 1, at: '2026-05-04T09:00:00Z', contact: null, deal: { id: 7, name: 'Ward scheduling' },
-  from_stage: 'Proposal', to_stage: 'Negotiation',
+  kind: 'stage_change',
+  id: 1,
+  at: '2026-05-04T09:00:00Z',
+  contact: null,
+  deal: { id: 7, name: 'Ward scheduling' },
+  from_stage: 'Proposal',
+  to_stage: 'Negotiation',
 }
 
 function open(entries: unknown[], handlers = {}, kind: 'deal' | 'contact' = 'deal') {
@@ -20,7 +34,8 @@ function open(entries: unknown[], handlers = {}, kind: 'deal' | 'contact' = 'dea
 }
 afterEach(() => void vi.useRealTimers())
 
-const entries = async () => within(await screen.findByRole('list', { name: 'Timeline entries' })).getAllByRole('listitem')
+const entries = async () =>
+  within(await screen.findByRole('list', { name: 'Timeline entries' })).getAllByRole('listitem')
 
 it('mixes activities and stage changes in the order given', async () => {
   open([change, activity(), activity({ id: 2, type: 'Note', description: null })])
@@ -57,8 +72,14 @@ it('logs an activity as happening now, then clears the form', async () => {
   await user.click(screen.getByRole('button', { name: 'Log activity' }))
   expect(await screen.findByText('Email logged')).toBeVisible()
   const { occurred_at, ...body } = api.sent('POST')[0]!.body
-  expect(body).toEqual({ type: 'Email', description: 'Sent the price list', follow_up_date: '2030-01-02', done: false, deal_id: 7 })
-  expect(Date.parse(occurred_at)).toBeGreaterThanOrEqual(before)
+  expect(body).toEqual({
+    type: 'Email',
+    description: 'Sent the price list',
+    follow_up_date: '2030-01-02',
+    done: false,
+    deal_id: 7,
+  })
+  expect(Date.parse(String(occurred_at))).toBeGreaterThanOrEqual(before)
   expect(screen.getByLabelText('Description')).toHaveValue('')
   expect(screen.getByLabelText('Note')).toBeChecked()
 })
@@ -73,7 +94,7 @@ it('keeps the time up to date until it is typed, and saves the time shown', asyn
   expect(timeField()).toHaveValue(momentToInput(new Date()))
   await user.click(screen.getByRole('button', { name: 'Log activity' }))
   await waitFor(() => expect(api.sent('POST')).toHaveLength(1))
-  expect(momentToInput(new Date(api.sent('POST')[0]!.body.occurred_at))).toBe(momentToInput(new Date()))
+  expect(momentToInput(new Date(String(api.sent('POST')[0]!.body.occurred_at)))).toBe(momentToInput(new Date()))
 })
 
 it('saves a typed time even when it is the one the form started with', async () => {
@@ -86,7 +107,7 @@ it('saves a typed time even when it is the one the form started with', async () 
   expect(timeField()).toHaveValue(start)
   await user.click(screen.getByRole('button', { name: 'Log activity' }))
   await waitFor(() => expect(api.sent('POST')).toHaveLength(1))
-  expect(momentToInput(new Date(api.sent('POST')[0]!.body.occurred_at))).toBe(start)
+  expect(momentToInput(new Date(String(api.sent('POST')[0]!.body.occurred_at)))).toBe(start)
   // The next activity starts as now again.
   await waitFor(() => expect(timeField()).toHaveValue(momentToInput(new Date())))
 })
@@ -108,7 +129,10 @@ it('edits an activity without disturbing its time', async () => {
   await user.click(panel.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(api.sent('PATCH')).toHaveLength(1))
   expect(api.sent('PATCH')[0]!.body).toEqual({
-    type: 'Call', description: 'Talked prices', follow_up_date: '2026-05-10', done: true,
+    type: 'Call',
+    description: 'Talked prices',
+    follow_up_date: '2026-05-10',
+    done: true,
   })
 })
 
@@ -134,7 +158,9 @@ it('labels follow-ups and marks them done', async () => {
 })
 
 it('asks before deleting, and mentions the follow-up', async () => {
-  const { api, user } = open([activity({ follow_up_date: '2026-05-10' })], { 'DELETE /activities/1': () => ({ status: 204 }) })
+  const { api, user } = open([activity({ follow_up_date: '2026-05-10' })], {
+    'DELETE /activities/1': () => ({ status: 204 }),
+  })
   await user.click(await screen.findByRole('button', { name: 'Delete Talked prices' }))
   const dialog = screen.getByRole('alertdialog', { name: 'Delete this call?' })
   expect(dialog).toHaveTextContent('Its follow-up for 10 May 2026 will be deleted too.')

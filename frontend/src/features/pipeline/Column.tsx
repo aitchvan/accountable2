@@ -22,16 +22,29 @@ type ColumnProps = {
 }
 
 export const Column = memo(function Column({
-  stage, deals, movingId, isLifted, gapBefore, onAdd, onGripKey, onGripBlur,
+  stage,
+  deals,
+  movingId,
+  isLifted,
+  gapBefore,
+  onAdd,
+  onGripKey,
+  onGripBlur,
 }: ColumnProps) {
   const { solid, tint } = STAGE_COLORS[stage]
   const { count, value, expected } = totals(deals)
   const name = `${stage}-column`
   return (
-    <section data-stage={stage} aria-labelledby={name} className={`flex min-h-0 min-w-0 flex-col rounded-t-[14px] ${tint}`}>
+    <section
+      data-stage={stage}
+      aria-labelledby={name}
+      className={`flex min-h-0 min-w-0 flex-col rounded-t-[14px] ${tint}`}
+    >
       <header className={`rounded-panel p-3 ${solid}`}>
         <div className="flex items-center justify-between">
-          <h2 id={name} className="leading-[1.3]">{stage}</h2>
+          <h2 id={name} className="leading-[1.3]">
+            {stage}
+          </h2>
           <button
             type="button"
             aria-label={`Add deal to ${stage}`}
@@ -41,7 +54,9 @@ export const Column = memo(function Column({
             <Plus size={16} strokeWidth={2.2} aria-hidden />
           </button>
         </div>
-        <p className="num mt-0.5 text-[18px] leading-[1.45] font-semibold tracking-[-0.05em] break-words">{money(value)}</p>
+        <p className="num mt-0.5 text-[18px] leading-[1.45] font-semibold tracking-[-0.05em] break-words">
+          {money(value)}
+        </p>
         <p className="text-small">{plural(count, 'deal')}</p>
         <p className="text-small">
           <span className="num">{money(expected)}</span> expected

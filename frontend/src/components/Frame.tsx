@@ -4,7 +4,10 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 
 // Lucide's icons for these look different from the ones in the design.
 const Building = createLucideIcon('building', [
-  ['path', { d: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h20M10 6h4M10 10h4M10 14h4M10 22v-4h4v4', key: 'building' }],
+  [
+    'path',
+    { d: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M2 22h20M10 6h4M10 10h4M10 14h4M10 22v-4h4v4', key: 'building' },
+  ],
 ])
 const Briefcase = createLucideIcon('briefcase', [
   ['rect', { x: '2', y: '7', width: '20', height: '14', rx: '2', key: 'case' }],

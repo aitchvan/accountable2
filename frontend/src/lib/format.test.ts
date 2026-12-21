@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
-  daysBetween, formatDate, formatFullMoment, formatMoment, money, monthName, momentToInput, plural, shortDate, shortMoney,
+  daysBetween,
+  formatDate,
+  formatFullMoment,
+  formatMoment,
+  money,
+  monthName,
+  momentToInput,
+  plural,
+  shortDate,
+  shortMoney,
 } from './format'
 
 describe('money', () => {

@@ -221,6 +221,9 @@ def test_nothing_is_saved_if_one_step_fails(db, monkeypatch, broken):
             attempt(conn)
     with db.read() as conn:
         deal = queries.get(conn, queries.deals, deal_id)
+        contact = queries.get(conn, queries.contacts, contact_id)
+        assert deal is not None
         assert (deal["stage"], deal["probability"], deal["close_date"]) == ("New", 10, None)
-        assert queries.get(conn, queries.contacts, contact_id)["status"] == "Lead"
+        assert contact is not None
+        assert contact["status"] == "Lead"
         assert queries.count(conn, queries.stage_changes) == 0

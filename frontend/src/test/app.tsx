@@ -10,8 +10,9 @@ import { Messages, clearMessages } from '../components/Messages'
 import { RecordFormsProvider } from '../components/RecordForms'
 
 type Answer = { status?: number; body?: unknown }
-type Handler = unknown | ((body: any) => Answer | Promise<Answer>)
-export type Call = { method: string; path: string; body: any }
+/** What was sent, or undefined for a request without a body. A test names the fields it expects. */
+type Handler = unknown | ((body: never) => Answer | Promise<Answer>)
+export type Call = { method: string; path: string; body: Record<string, string | number | boolean | null> }
 
 /** Stands in for the backend. A plain value is the body of a 200 answer; a function decides for itself. */
 export function fakeApi(handlers: Record<string, Handler>) {
@@ -53,17 +54,43 @@ export function renderApp(ui: ReactNode, address = '/') {
 let nextId = 100
 
 export const organization = (values: Partial<Organization> = {}): Organization => ({
-  id: nextId++, name: 'Halden Freight', website: null, industry: null, notes: null,
-  contact_count: 0, open_deal_count: 0, open_value_cents: 0, ...values,
+  id: nextId++,
+  name: 'Halden Freight',
+  website: null,
+  industry: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value_cents: 0,
+  ...values,
 })
 
 export const contact = (values: Partial<Contact> = {}): Contact => ({
-  id: nextId++, name: 'Priya Nandan', email: null, phone: null, job_title: null, status: 'Lead',
-  organization_id: null, organization_name: null, ...values,
+  id: nextId++,
+  name: 'Priya Nandan',
+  email: null,
+  phone: null,
+  job_title: null,
+  status: 'Lead',
+  organization_id: null,
+  organization_name: null,
+  ...values,
 })
 
 export const deal = (values: Partial<Deal> = {}): Deal => ({
-  id: nextId++, name: 'Route planning', stage: 'New', value_cents: 0, probability: 10, expected_cents: 0,
-  close_date: null, position: 0, is_late: false, days_late: 0,
-  organization_id: null, organization_name: null, contact_id: null, contact_name: null, ...values,
+  id: nextId++,
+  name: 'Route planning',
+  stage: 'New',
+  value_cents: 0,
+  probability: 10,
+  expected_cents: 0,
+  close_date: null,
+  position: 0,
+  is_late: false,
+  days_late: 0,
+  organization_id: null,
+  organization_name: null,
+  contact_id: null,
+  contact_name: null,
+  ...values,
 })

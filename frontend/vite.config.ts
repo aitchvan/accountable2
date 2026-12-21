@@ -15,5 +15,17 @@ export default defineConfig({
   server,
   preview: server,
   build: { chunkSizeWarningLimit: 2000 },
-  test: { environment: 'jsdom', setupFiles: './src/test/setup.ts', css: false, allowOnly: false },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    css: false,
+    allowOnly: false,
+    // `npm test` measures coverage, and fails below these. Every file counts, even one that no test loads.
+    coverage: {
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+      reporter: [['text', { skipFull: true }]],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
 })

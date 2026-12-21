@@ -16,7 +16,9 @@ export function PipelinePage() {
   const { data, error, refetch } = useList('deal')
   const forms = useRecordForms()
   const pending = usePendingMoves()
-  const { mutate } = useMoveDeal((problem) => sayError(`Couldn't move the deal, so it's back where it was. ${problem.message}`))
+  const { mutate } = useMoveDeal((problem) =>
+    sayError(`Couldn't move the deal, so it's back where it was. ${problem.message}`),
+  )
   const columns = useMemo(
     () => data && toColumns(pending.reduce((deals, move) => applyMove(deals, move), data)),
     [data, pending],
@@ -32,7 +34,11 @@ export function PipelinePage() {
   if (!data || !columns) {
     return (
       <Page title="Pipeline">
-        {error ? <LoadError what="the pipeline" onRetry={() => void refetch()} /> : <Loading what="the pipeline" rows={10} />}
+        {error ? (
+          <LoadError what="the pipeline" onRetry={() => void refetch()} />
+        ) : (
+          <Loading what="the pipeline" rows={10} />
+        )}
       </Page>
     )
   }

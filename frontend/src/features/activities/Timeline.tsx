@@ -81,7 +81,12 @@ export function TimelineList({ entries, showDeals, onEdit, onDelete }: TimelineL
               <Button look="icon" title="Edit" aria-label={`Edit ${activityText(entry)}`} onClick={() => onEdit(entry)}>
                 <Pencil size={15} aria-hidden />
               </Button>
-              <Button look="icon" title="Delete" aria-label={`Delete ${activityText(entry)}`} onClick={() => onDelete(entry)}>
+              <Button
+                look="icon"
+                title="Delete"
+                aria-label={`Delete ${activityText(entry)}`}
+                onClick={() => onDelete(entry)}
+              >
                 <Trash2 size={15} aria-hidden />
               </Button>
             </div>

@@ -15,7 +15,9 @@ export const PipelineBand = ({ stages }: { stages: StageFigures[] }) => (
         className={`flex min-w-[150px] flex-col rounded px-3.5 pt-3.5 pb-3 first:rounded-l-2xl last:rounded-r-2xl hover:brightness-97 ${STAGE_COLORS[stage].solid}`}
       >
         <span className="text-[16px] font-semibold">{stage}</span>
-        <span className="num mt-0.5 text-[22px] leading-[1.45] font-semibold tracking-[-0.05em]">{money(value_cents)}</span>
+        <span className="num mt-0.5 text-[22px] leading-[1.45] font-semibold tracking-[-0.05em]">
+          {money(value_cents)}
+        </span>
         <span className="text-small">{plural(count, 'deal')}</span>
         <span className="text-small mt-auto">
           <span className="num">{money(expected_cents)}</span> expected

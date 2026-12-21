@@ -1,7 +1,23 @@
-import { QueryClient, notifyManager, useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  QueryClient,
+  notifyManager,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { applyMove, type Move } from '../lib/board'
 import { isMissing, request } from './client'
-import type { ActivityType, Dashboard, Deal, DeleteImpact, DetailOf, RecordKind, RecordOf, TimelineEntry } from './types'
+import type {
+  ActivityType,
+  Dashboard,
+  Deal,
+  DeleteImpact,
+  DetailOf,
+  RecordKind,
+  RecordOf,
+  TimelineEntry,
+} from './types'
 
 // By default changes are announced a moment later, which could draw a dropped card in its old place first.
 notifyManager.setScheduler(queueMicrotask)
@@ -10,7 +26,11 @@ export const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
       // "always", because the server is on this computer and works without the internet.
-      queries: { networkMode: 'always', retry: (failures, error) => !isMissing(error) && failures < 1, retryDelay: 300 },
+      queries: {
+        networkMode: 'always',
+        retry: (failures, error) => !isMissing(error) && failures < 1,
+        retryDelay: 300,
+      },
       mutations: { networkMode: 'always' },
     },
   })
@@ -66,8 +86,7 @@ export function useRefreshAll() {
   return (deleted?: { kind: RecordKind; id: number }) =>
     client.invalidateQueries({
       predicate: ({ queryKey }) =>
-        queryKey[0] !== DELETE_IMPACT &&
-        !(deleted && queryKey[0] === `${deleted.kind}s` && queryKey[1] === deleted.id),
+        queryKey[0] !== DELETE_IMPACT && !(deleted && queryKey[0] === `${deleted.kind}s` && queryKey[1] === deleted.id),
     })
 }
 
@@ -107,8 +126,9 @@ export function useMoveDeal(onFail: (error: Error) => void) {
     onSuccess: async (saved, move) => {
       // A list asked for before this move would put the card back.
       await client.cancelQueries({ queryKey: listKey('deal'), exact: true })
-      client.setQueryData<Deal[]>(listKey('deal'), (deals) =>
-        deals && applyMove(deals, move).map((deal) => (deal.id === saved.id ? saved : deal)),
+      client.setQueryData<Deal[]>(
+        listKey('deal'),
+        (deals) => deals && applyMove(deals, move).map((deal) => (deal.id === saved.id ? saved : deal)),
       )
       refreshAfterLast()
     },

@@ -28,7 +28,8 @@ function portIsFree(port) {
 function run(what, command, args) {
   console.log(`${what}...`)
   const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
-  if (result.status !== 0) fail(`${what} didn't work. Check the messages above and your internet connection, then try again.`)
+  if (result.status !== 0)
+    fail(`${what} didn't work. Check the messages above and your internet connection, then try again.`)
 }
 
 const changed = (file) => (existsSync(file) ? statSync(file).mtimeMs : 0)
@@ -61,14 +62,20 @@ async function waitFor(url, isRunning) {
 }
 
 if (Number(process.versions.node.split('.')[0]) < 24) {
-  fail(`Accountable needs Node.js 24 or later, and this is ${process.versions.node}. Get it from https://nodejs.org, then try again.`)
+  fail(
+    `Accountable needs Node.js 24 or later, and this is ${process.versions.node}. Get it from https://nodejs.org, then try again.`,
+  )
 }
 if (spawnSync('uv', ['--version']).error) {
-  fail('Accountable needs uv, which runs its Python code. Install it from https://docs.astral.sh/uv, open a new terminal, then try again.')
+  fail(
+    'Accountable needs uv, which runs its Python code. Install it from https://docs.astral.sh/uv, open a new terminal, then try again.',
+  )
 }
 for (const port of [apiPort, webPort]) {
   if (!(await portIsFree(port))) {
-    fail(`Port ${port} is already in use. Accountable may be running in another window. Close whatever is using the port, then try again.`)
+    fail(
+      `Port ${port} is already in use. Accountable may be running in another window. Close whatever is using the port, then try again.`,
+    )
   }
 }
 
@@ -102,12 +109,19 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(sig
 process.on('exit', () => stop())
 
 start('backend', python, ['-m', 'backend.main'])
-start('frontend', process.execPath, [at('node_modules', 'vite', 'bin', 'vite.js'), '--logLevel', 'warn'], at('frontend'))
+start(
+  'frontend',
+  process.execPath,
+  [at('node_modules', 'vite', 'bin', 'vite.js'), '--logLevel', 'warn'],
+  at('frontend'),
+)
 
 const running = () => !stopping
 if (
   (await waitFor(`http://127.0.0.1:${apiPort}/api/health`, running)) &&
   (await waitFor(`http://127.0.0.1:${webPort}/`, running))
 ) {
-  console.log(`\nAccountable is running. Open http://127.0.0.1:${webPort} in Google Chrome.\nPress Ctrl+C to stop it.\n`)
+  console.log(
+    `\nAccountable is running. Open http://127.0.0.1:${webPort} in Google Chrome.\nPress Ctrl+C to stop it.\n`,
+  )
 }

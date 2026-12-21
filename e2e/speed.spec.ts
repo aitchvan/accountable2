@@ -22,17 +22,31 @@ const watchDelays = (page: Page) =>
     const seen: number[] = []
     Object.assign(window, { delays: seen })
     new PerformanceObserver((list) => seen.push(...list.getEntries().map((entry) => entry.duration))).observe({
-      type: 'event', durationThreshold: 16,
+      type: 'event',
+      durationThreshold: 16,
     } as PerformanceObserverInit)
   })
-const longestDelay = (page: Page) => page.evaluate(() => Math.max(0, ...(window as any).delays.splice(0)))
+const longestDelay = (page: Page) =>
+  page.evaluate(() => Math.max(0, ...(window as unknown as { delays: number[] }).delays.splice(0)))
 
 const SCREENS = [
   { path: '/', section: 'Dashboard', ready: (page: Page) => page.locator('.recharts-area-curve') },
-  { path: '/organizations', section: 'Organizations', ready: (page: Page) => page.getByRole('link', { name: 'Organization 10', exact: true }) },
-  { path: '/contacts', section: 'Contacts', ready: (page: Page) => page.getByRole('link', { name: 'Contact 10', exact: true }) },
+  {
+    path: '/organizations',
+    section: 'Organizations',
+    ready: (page: Page) => page.getByRole('link', { name: 'Organization 10', exact: true }),
+  },
+  {
+    path: '/contacts',
+    section: 'Contacts',
+    ready: (page: Page) => page.getByRole('link', { name: 'Contact 10', exact: true }),
+  },
   { path: '/deals', section: 'Deals', ready: (page: Page) => page.getByRole('link', { name: 'Deal number 299' }) },
-  { path: '/pipeline', section: 'Pipeline', ready: (page: Page) => page.getByRole('link', { name: 'Deal number 500' }) },
+  {
+    path: '/pipeline',
+    section: 'Pipeline',
+    ready: (page: Page) => page.getByRole('link', { name: 'Deal number 500' }),
+  },
 ]
 
 for (const { path, section, ready } of SCREENS) {
@@ -43,7 +57,8 @@ for (const { path, section, ready } of SCREENS) {
     if (path.length > 1 && path !== '/pipeline') await expect(page.getByRole('rowheader')).toHaveCount(500)
     await page.goto('/nowhere')
     const clicked = await timed(
-      () => page.getByRole('navigation').getByRole('link', { name: section }).click(), ready(page),
+      () => page.getByRole('navigation').getByRole('link', { name: section }).click(),
+      ready(page),
     )
     console.log(`${section}: ${opened} ms from its address, ${clicked} ms from the sidebar`)
     expect(opened).toBeLessThan(USABLE)
@@ -112,12 +127,14 @@ test('dragging shows no delay', async ({ page }) => {
     await saved
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(300)
-    rounds.push(await page.evaluate(() => {
-      const { longest } = window as any
-      const copy = { ...longest }
-      for (const phase in longest) delete longest[phase]
-      return copy
-    }))
+    rounds.push(
+      await page.evaluate(() => {
+        const { longest } = window as unknown as { longest: Record<string, number> }
+        const copy = { ...longest }
+        for (const phase in longest) delete longest[phase]
+        return copy
+      }),
+    )
   }
   for (const phase of ['lift', 'move', 'drop', 'save']) {
     const times = rounds.map((round) => Math.round(round[phase] ?? 0)).sort((a, b) => a - b)

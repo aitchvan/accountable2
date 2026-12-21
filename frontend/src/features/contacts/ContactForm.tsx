@@ -14,7 +14,10 @@ import { nameRule } from '../rules'
 
 const rules = z.object({
   name: nameRule,
-  email: z.string().trim().refine((text) => !text || isEmail(text), 'Enter an email address such as ana@example.com.'),
+  email: z
+    .string()
+    .trim()
+    .refine((text) => !text || isEmail(text), 'Enter an email address such as ana@example.com.'),
   phone: z.string(),
   job_title: z.string(),
   status: z.enum(['Lead', 'Qualified', 'Customer']),
@@ -22,22 +25,23 @@ const rules = z.object({
 })
 type Fields = z.infer<typeof rules>
 
+const startingValues = (from: Partial<Contact>): Fields => ({
+  name: from.name ?? '',
+  email: from.email ?? '',
+  phone: from.phone ?? '',
+  job_title: from.job_title ?? '',
+  status: from.status ?? 'Lead',
+  organization_id: from.organization_id ?? null,
+})
+
 type ContactFormProps = { contact?: Contact; start?: Partial<Contact>; onClose: () => void }
 
 export function ContactForm({ contact, start, onClose }: ContactFormProps) {
   const save = useSaveRecord('contact')
   const organizations = useList('organization')
-  const from = contact ?? start
   const form = useForm<Fields>({
     resolver: zodResolver(rules),
-    defaultValues: {
-      name: from?.name ?? '',
-      email: from?.email ?? '',
-      phone: from?.phone ?? '',
-      job_title: from?.job_title ?? '',
-      status: from?.status ?? 'Lead',
-      organization_id: from?.organization_id ?? null,
-    },
+    defaultValues: startingValues(contact ?? start ?? {}),
   })
   const { errors } = form.formState
 

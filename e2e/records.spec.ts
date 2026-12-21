@@ -20,7 +20,8 @@ test('an organization is added, found, sorted, edited and deleted', async ({ pag
   await page.reload()
   await expect(page.getByRole('rowheader')).toHaveText(['Zephyr Marine'])
   await expect(row(page, 'Zephyr').getByRole('link', { name: 'zephyr.example.com' })).toHaveAttribute(
-    'href', 'https://zephyr.example.com/',
+    'href',
+    'https://zephyr.example.com/',
   )
 
   await page.getByRole('button', { name: 'Edit Zephyr Marine' }).click()
@@ -146,6 +147,10 @@ test('a confirmation never covers the next form', async ({ page, server }) => {
   await page.getByRole('button', { name: 'Add contact' }).click()
   // Once the panel has finished sliding in.
   await panel(page).evaluate((element) => Promise.all(element.getAnimations().map((each) => each.finished)))
-  const message = (await page.getByRole('region', { name: /^Notifications/ }).getByText('Contact added').locator('..').boundingBox())!
+  const message = (await page
+    .getByRole('region', { name: /^Notifications/ })
+    .getByText('Contact added')
+    .locator('..')
+    .boundingBox())!
   expect(message.x + message.width).toBeLessThan((await panel(page).boundingBox())!.x)
 })

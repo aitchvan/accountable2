@@ -1,0 +1,13 @@
+# The app's code is formatted. Documents, the course's own files and generated files are left alone.
+**/*.md
+**/dist/
+**/coverage/
+.claude/
+.mcp.json
+assets/
+community_contributions/
+course/
+data/
+docs/
+package-lock.json
+test-results/

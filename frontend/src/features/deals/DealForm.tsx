@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useRef } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { useList, useSaveRecord, type Values } from '../../api/queries'
 import type { Deal, Stage } from '../../api/types'
@@ -38,6 +38,20 @@ const rules = z
   })
 type Fields = z.infer<typeof rules>
 
+function startingValues(deal: Deal | undefined, start: Partial<Deal> | undefined): Fields {
+  const from: Partial<Deal> = deal ?? start ?? {}
+  const stage = from.stage ?? 'New'
+  return {
+    name: from.name ?? '',
+    organization_id: from.organization_id ?? null,
+    contact_id: from.contact_id ?? null,
+    stage,
+    value_cents: from.value_cents ? dollarsText(from.value_cents) : '',
+    probability: String(deal?.probability ?? USUAL_PROBABILITY[stage]),
+    close_date: from.close_date ?? (isClosed(stage) ? todayDate() : ''),
+  }
+}
+
 type DealFormProps = { deal?: Deal; start?: Partial<Deal>; onClose: () => void }
 
 export function DealForm({ deal, start, onClose }: DealFormProps) {
@@ -45,24 +59,18 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
   const organizations = useList('organization')
   const contacts = useList('contact')
   const from = deal ?? start
-  const firstStage = from?.stage ?? 'New'
   const form = useForm<Fields>({
     resolver: zodResolver(rules),
-    defaultValues: {
-      name: from?.name ?? '',
-      organization_id: from?.organization_id ?? null,
-      contact_id: from?.contact_id ?? null,
-      stage: firstStage,
-      value_cents: from?.value_cents ? dollarsText(from.value_cents) : '',
-      probability: String(deal?.probability ?? USUAL_PROBABILITY[firstStage]),
-      close_date: from?.close_date ?? (isClosed(firstStage) ? todayDate() : ''),
-    },
+    defaultValues: startingValues(deal, start),
   })
   const { errors } = form.formState
-  const stage = form.watch('stage')
-  const organizationId = form.watch('organization_id')
+  const [stage, organizationId, contactId] = useWatch({
+    control: form.control,
+    name: ['stage', 'organization_id', 'contact_id'],
+  })
   // The close date the user typed, if they have, which a stage change mustn't replace.
   const typedDate = useRef<string | null>(null)
+  const closeDate = form.register('close_date')
 
   const contactChoices = useMemo(() => {
     const choices = (contacts.data ?? []).map((contact) => ({
@@ -143,7 +151,7 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
         {(control) => (
           <Picker
             {...control}
-            value={form.watch('contact_id')}
+            value={contactId}
             onChange={chooseContact}
             none="No main contact"
             what="contacts"
@@ -183,7 +191,11 @@ export function DealForm({ deal, start, onClose }: DealFormProps) {
           type="date"
           max={isClosed(stage) ? todayDate() : '9999-12-31'}
           error={errors.close_date?.message}
-          {...form.register('close_date', { onChange: (event) => (typedDate.current = event.target.value) })}
+          {...closeDate}
+          onChange={(event) => {
+            typedDate.current = event.target.value
+            return closeDate.onChange(event)
+          }}
         />
       </div>
     </SidePanelForm>

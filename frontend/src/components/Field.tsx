@@ -50,5 +50,4 @@ export const TextField = ({ label, error, hint, ...props }: TextFieldProps) => (
 /** Finds a date that's only partly typed. The browser reports it as blank, which would lose it silently. */
 export const unfinishedDate = (form: HTMLFormElement) =>
   [...form.elements].find((element) => element instanceof HTMLInputElement && element.validity.badInput) as
-    | HTMLInputElement
-    | undefined
+    HTMLInputElement | undefined

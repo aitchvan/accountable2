@@ -29,7 +29,7 @@ def counts(client):
 
 def seed(path, *options):
     command = [sys.executable, "-m", "backend.seed", *options]
-    result = subprocess.run(command, cwd=ROOT, env=_environment(path), capture_output=True, text=True)
+    result = subprocess.run(command, check=False, cwd=ROOT, env=_environment(path), capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     return result.stdout
 

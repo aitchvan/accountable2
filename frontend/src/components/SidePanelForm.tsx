@@ -12,7 +12,9 @@ export function showErrors<T extends FieldValues>(form: UseFormReturn<T>, error:
   const known = fields.filter(([name]) => name in form.getValues())
   for (const [name, message] of known) form.setError(name as Path<T>, { message })
   if (known.length === 0) {
-    form.setError('root', { message: `Couldn't save the ${what}. ${error instanceof Error ? error.message : ''}`.trim() })
+    form.setError('root', {
+      message: `Couldn't save the ${what}. ${error instanceof Error ? error.message : ''}`.trim(),
+    })
   }
 }
 
@@ -25,7 +27,9 @@ export const FormError = ({ message }: { message?: string }) =>
 
 /** Submits a form, first catching a date that's only partly typed. */
 export function submitForm<T extends FieldValues>(
-  event: FormEvent<HTMLFormElement>, form: UseFormReturn<T>, save: (values: T) => Promise<void>,
+  event: FormEvent<HTMLFormElement>,
+  form: UseFormReturn<T>,
+  save: (values: T) => Promise<void>,
 ) {
   const unfinished = unfinishedDate(event.currentTarget)
   if (unfinished) {
@@ -47,7 +51,12 @@ type SidePanelFormProps<T extends FieldValues> = {
 
 /** A form that slides in from the right, and asks before throwing away changes. */
 export function SidePanelForm<T extends FieldValues>({
-  title, submitLabel, form, onSave, onClose, children,
+  title,
+  submitLabel,
+  form,
+  onSave,
+  onClose,
+  children,
 }: SidePanelFormProps<T>) {
   const [asking, setAsking] = useState(false)
   const { isDirty, isSubmitting, errors } = form.formState
@@ -73,7 +82,11 @@ export function SidePanelForm<T extends FieldValues>({
               <X size={18} aria-hidden />
             </Button>
           </header>
-          <form noValidate className="flex min-h-0 flex-1 flex-col" onSubmit={(event) => submitForm(event, form, onSave)}>
+          <form
+            noValidate
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={(event) => submitForm(event, form, onSave)}
+          >
             <div className="grid flex-1 content-start gap-4 overflow-y-auto px-6 py-2">
               <FormError message={errors.root?.message} />
               {children}

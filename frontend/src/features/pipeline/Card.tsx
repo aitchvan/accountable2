@@ -49,10 +49,7 @@ type CardProps = {
 
 export const Card = memo(function Card({ deal, isMoving, isLifted, onGripKey, onGripBlur }: CardProps) {
   return (
-    <li
-      data-deal={deal.id}
-      className={`${cardLook} shadow-panel cursor-grab ${isMoving ? 'opacity-40' : ''}`}
-    >
+    <li data-deal={deal.id} className={`${cardLook} shadow-panel cursor-grab ${isMoving ? 'opacity-40' : ''}`}>
       <CardContent deal={deal} />
       {/* The mouse can drag the whole card. The grip is how the keyboard does it. */}
       <button

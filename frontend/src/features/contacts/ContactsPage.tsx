@@ -9,11 +9,21 @@ import { STATUSES } from '../../lib/deals'
 
 const columns: Column<Contact>[] = [
   {
-    id: 'name', label: 'Name', width: 16, text: (row) => row.name,
-    cell: (row) => <TextLink className="font-semibold" to={`/contacts/${row.id}`}>{row.name}</TextLink>,
+    id: 'name',
+    label: 'Name',
+    width: 16,
+    text: (row) => row.name,
+    cell: (row) => (
+      <TextLink className="font-semibold" to={`/contacts/${row.id}`}>
+        {row.name}
+      </TextLink>
+    ),
   },
   {
-    id: 'organization', label: 'Organization', width: 18, text: (row) => row.organization_name ?? '',
+    id: 'organization',
+    label: 'Organization',
+    width: 18,
+    text: (row) => row.organization_name ?? '',
     cell: (row) =>
       row.organization_id && <TextLink to={`/organizations/${row.organization_id}`}>{row.organization_name}</TextLink>,
   },
@@ -21,8 +31,12 @@ const columns: Column<Contact>[] = [
   { id: 'email', label: 'Email', width: 23, text: (row) => row.email ?? '' },
   { id: 'phone', label: 'Phone', width: 14, text: (row) => row.phone ?? '' },
   {
-    id: 'status', label: 'Status', width: 11, text: (row) => row.status,
-    sortBy: (row) => STATUSES.indexOf(row.status), cell: (row) => <StatusLabel status={row.status} />,
+    id: 'status',
+    label: 'Status',
+    width: 11,
+    text: (row) => row.status,
+    sortBy: (row) => STATUSES.indexOf(row.status),
+    cell: (row) => <StatusLabel status={row.status} />,
   },
 ]
 

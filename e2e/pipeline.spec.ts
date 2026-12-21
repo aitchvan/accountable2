@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { Deal } from '../frontend/src/api/types'
 import { expect, test } from './fixtures'
 import { expectMessage, panel, save } from './helpers'
 
@@ -21,8 +22,11 @@ async function hold(page: Page, name: string, over: string, part: 'top' | 'botto
 test.beforeEach(async ({ server, page }) => {
   server.seed('empty')
   for (const [name, stage, dollars] of [
-    ['Charlie', 'New', 3000], ['Bravo', 'New', 2000], ['Alpha', 'New', 1000],
-    ['Yankee', 'Proposal', 500], ['Xray', 'Proposal', 400],
+    ['Charlie', 'New', 3000],
+    ['Bravo', 'New', 2000],
+    ['Alpha', 'New', 1000],
+    ['Yankee', 'Proposal', 500],
+    ['Xray', 'Proposal', 400],
   ] as const) {
     await server.api('POST', '/deals', { name, stage, value_cents: dollars * 100 })
   }
@@ -41,7 +45,11 @@ test('dragging to another column changes the stage, probability and totals', asy
   await expect(column(page, 'Proposal')).toContainText('$2,9003 deals$1,450 expected')
   await expect(page).toHaveURL('/pipeline')
 
-  await expect.poll(async () => (await server.api('GET', '/deals')).find((deal: any) => deal.name === 'Bravo').stage).toBe('Proposal')
+  const savedStage = async () => {
+    const deals = await server.api<Deal[]>('GET', '/deals')
+    return deals.find((deal) => deal.name === 'Bravo')?.stage
+  }
+  await expect.poll(savedStage).toBe('Proposal')
   await page.reload()
   await expect(cards(page, 'Proposal')).toHaveText(['Xray', 'Bravo', 'Yankee'])
   await page.getByRole('navigation').getByRole('link', { name: 'Deals' }).click()
@@ -125,8 +133,10 @@ test('many quick moves end up the same on the board and in the database', async 
   }
   const shown = await Promise.all(['New', 'Qualified', 'Proposal'].map((stage) => cards(page, stage).allInnerTexts()))
   const inDatabase = async () => {
-    const deals = await server.api<any[]>('GET', '/deals')
-    return ['New', 'Qualified', 'Proposal'].map((stage) => deals.filter((deal) => deal.stage === stage).map((deal) => deal.name))
+    const deals = await server.api<Deal[]>('GET', '/deals')
+    return ['New', 'Qualified', 'Proposal'].map((stage) =>
+      deals.filter((deal) => deal.stage === stage).map((deal) => deal.name),
+    )
   }
   await expect.poll(inDatabase).toEqual(shown)
   await page.reload()

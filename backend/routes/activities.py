@@ -10,13 +10,13 @@ router = APIRouter(prefix="/api/activities")
 @router.post("", status_code=201)
 def create(db: Db, body: ActivityInput) -> TimelineEntry:
     with db.write() as conn:
-        return activities.create_activity(conn, body.values())
+        return TimelineEntry.model_validate(activities.create_activity(conn, body.values()))
 
 
 @router.patch("/{record_id}")
 def update(db: Db, record_id: PathId, body: ActivityPatch) -> TimelineEntry:
     with db.write() as conn:
-        return activities.update_activity(conn, record_id, body.values())
+        return TimelineEntry.model_validate(activities.update_activity(conn, record_id, body.values()))
 
 
 @router.delete("/{record_id}", status_code=204)

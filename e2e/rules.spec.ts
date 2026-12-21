@@ -6,7 +6,11 @@ test.beforeEach(({ server }) => server.seed('empty'))
 test('winning a deal dates it, makes a customer and adds the entry', async ({ page, server }) => {
   const contact = await server.api('POST', '/contacts', { name: 'Ana Lee' })
   const deal = await server.api('POST', '/deals', {
-    name: 'New website', contact_id: contact.id, value_cents: 500_000, close_date: '2040-01-01', stage: 'Negotiation',
+    name: 'New website',
+    contact_id: contact.id,
+    value_cents: 500_000,
+    close_date: '2040-01-01',
+    stage: 'Negotiation',
   })
   await page.goto(`/deals/${deal.id}`)
   await page.getByRole('combobox', { name: 'Stage' }).click()
@@ -35,7 +39,9 @@ test('deleting an organization keeps its contacts and deals', async ({ page, ser
   await server.api('POST', '/deals', { name: 'New website', organization_id: organization.id })
   await page.goto(`/organizations/${organization.id}`)
   await page.getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByRole('alertdialog')).toContainText('Its 1 contact and 1 deal will be kept, with no organization.')
+  await expect(page.getByRole('alertdialog')).toContainText(
+    'Its 1 contact and 1 deal will be kept, with no organization.',
+  )
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(page).toHaveURL('/organizations')
   await expect(page.getByText('No organizations yet')).toBeVisible()

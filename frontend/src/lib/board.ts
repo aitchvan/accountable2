@@ -21,7 +21,9 @@ export function applyMove(deals: Deal[], move: Move, today = todayDate()): Deal[
   const column = toColumns(deals)[move.stage].filter((deal) => deal.id !== move.id)
   const place = column.findIndex((deal) => deal.id === move.before_id)
   column.splice(place === -1 ? column.length : place, 0, enterStage(moving, move.stage, today))
-  const placed = new Map(column.map((deal, position) => [deal.id, deal.position === position ? deal : { ...deal, position }]))
+  const placed = new Map(
+    column.map((deal, position) => [deal.id, deal.position === position ? deal : { ...deal, position }]),
+  )
   return deals.map((deal) => placed.get(deal.id) ?? deal)
 }
 

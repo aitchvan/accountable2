@@ -28,7 +28,12 @@ export function RecordPage<K extends RecordKind>(props: RecordPageProps<K>) {
 }
 
 function Loaded<K extends RecordKind>({
-  kind, id, label, details, children, missing,
+  kind,
+  id,
+  label,
+  details,
+  children,
+  missing,
 }: RecordPageProps<K> & { id: number; missing: ReactNode }) {
   const query: UseQueryResult<DetailOf[K]> = useRecord(kind, id)
   const forms = useRecordForms()
@@ -40,7 +45,11 @@ function Loaded<K extends RecordKind>({
   if (!record) {
     return (
       <Page title={kind[0]!.toUpperCase() + kind.slice(1)}>
-        {query.error ? <LoadError what={`this ${kind}`} onRetry={() => void query.refetch()} /> : <Loading what={`this ${kind}`} />}
+        {query.error ? (
+          <LoadError what={`this ${kind}`} onRetry={() => void query.refetch()} />
+        ) : (
+          <Loading what={`this ${kind}`} />
+        )}
       </Page>
     )
   }

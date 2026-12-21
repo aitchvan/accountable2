@@ -4,7 +4,10 @@ import { Button } from './Button'
 /** Gray bars that appear only if loading takes long enough to notice. */
 export function Loading({ what, rows = 6 }: { what: string; rows?: number }) {
   return (
-    <div role="status" className="panel animate-fade-in grid gap-4 p-5 [animation-delay:150ms] [animation-fill-mode:backwards]">
+    <div
+      role="status"
+      className="panel animate-fade-in grid gap-4 p-5 [animation-delay:150ms] [animation-fill-mode:backwards]"
+    >
       <span className="sr-only">Loading {what}</span>
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="bg-page h-5 rounded" style={{ width: `${94 - ((index * 17) % 40)}%` }} />

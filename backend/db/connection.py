@@ -2,7 +2,7 @@
 
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -21,20 +21,18 @@ def _turn_on_foreign_keys(connection: sqlite3.Connection, _record) -> None:
 class Database:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.engine: Engine = create_engine(
-            f"sqlite:///{path.as_posix()}", connect_args={"timeout": WAIT_SECONDS}
-        )
+        self.engine: Engine = create_engine(f"sqlite:///{path.as_posix()}", connect_args={"timeout": WAIT_SECONDS})
         event.listen(self.engine, "connect", _turn_on_foreign_keys)
         metadata.create_all(self.engine)
         self._write_lock = threading.Lock()
 
     @contextmanager
-    def read(self) -> Iterator[Connection]:
+    def read(self) -> Generator[Connection]:
         with self.engine.connect() as connection:
             yield connection
 
     @contextmanager
-    def write(self) -> Iterator[Connection]:
+    def write(self) -> Generator[Connection]:
         """One transaction, saved when the block ends or undone if it fails.
 
         Writes take turns, so one that reads before it writes can't act on old card positions.

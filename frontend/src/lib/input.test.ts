@@ -7,7 +7,8 @@ it('reads dollars exactly', () => {
   expect(parseDollars('.5')).toEqual({ cents: 50 })
   expect(parseDollars('1.1')).toEqual({ cents: 110 })
   expect(parseDollars('  ')).toEqual({ cents: 0 })
-  for (const bad of ['-1', '1.234', 'lots', '1.2.3', '.', '1000000000.01']) expect(parseDollars(bad)).toHaveProperty('error')
+  for (const bad of ['-1', '1.234', 'lots', '1.2.3', '.', '1000000000.01'])
+    expect(parseDollars(bad)).toHaveProperty('error')
 })
 
 it('writes a value the way it can be read back', () => {
@@ -23,7 +24,8 @@ it('reads probabilities', () => {
 
 it('recognizes email addresses', () => {
   expect(isEmail('ana.b+c@mail.example.co.uk')).toBe(true)
-  for (const bad of ['ana', 'ana@example', '@example.com', 'a b@example.com', 'ana@example..com']) expect(isEmail(bad)).toBe(false)
+  for (const bad of ['ana', 'ana@example', '@example.com', 'a b@example.com', 'ana@example..com'])
+    expect(isEmail(bad)).toBe(false)
 })
 
 describe('websites', () => {
@@ -31,7 +33,14 @@ describe('websites', () => {
     expect(websiteLink('example.com')).toBe('https://example.com/')
     expect(websiteLink('http://example.com/a')).toBe('http://example.com/a')
     expect(websiteLink('example.com:8080')).toBe('https://example.com:8080/')
-    for (const bad of ['javascript:alert(1)', 'javascript:1', 'data:text/html,x', 'ftp://example.com', 'nonsense', 'two words.com']) {
+    for (const bad of [
+      'javascript:alert(1)',
+      'javascript:1',
+      'data:text/html,x',
+      'ftp://example.com',
+      'nonsense',
+      'two words.com',
+    ]) {
       expect(websiteLink(bad)).toBeNull()
     }
   })

@@ -39,7 +39,12 @@ export function LogActivity({ kind, id }: { kind: 'contact' | 'deal'; id: number
   }
 
   return (
-    <form noValidate aria-label="Log an activity" className="mb-6 grid gap-3" onSubmit={(event) => submitForm(event, form, onSave)}>
+    <form
+      noValidate
+      aria-label="Log an activity"
+      className="mb-6 grid gap-3"
+      onSubmit={(event) => submitForm(event, form, onSave)}
+    >
       <FormError message={errors.root?.message} />
       <ActivityFields form={form} onTimeTyped={() => (timeTyped.current = true)} />
       <Button type="submit" className="justify-self-end" disabled={isSubmitting}>
@@ -51,7 +56,10 @@ export function LogActivity({ kind, id }: { kind: 'contact' | 'deal'; id: number
 
 export function EditActivity({ entry, onClose }: { entry: ActivityEntry; onClose: () => void }) {
   const save = useSaveActivity()
-  const form = useForm<ActivityFieldValues>({ resolver: zodResolver(activityRules), defaultValues: startingValues(entry) })
+  const form = useForm<ActivityFieldValues>({
+    resolver: zodResolver(activityRules),
+    defaultValues: startingValues(entry),
+  })
   // Read here so that the form keeps track of it.
   const timeChanged = Boolean(form.formState.dirtyFields.occurred_at)
 

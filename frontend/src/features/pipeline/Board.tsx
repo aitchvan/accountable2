@@ -1,8 +1,21 @@
 import {
-  DndContext, DragOverlay, PointerSensor, useDraggable, useSensor, useSensors, type CollisionDetection,
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useDraggable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
 } from '@dnd-kit/core'
 import {
-  useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as MouseMove, type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as MouseMove,
+  type ReactNode,
   type RefObject,
 } from 'react'
 import type { Deal, Stage } from '../../api/types'
@@ -58,7 +71,10 @@ function step(columns: Columns, deal: Deal, from: Place, key: string): Place {
     const index = others(place.stage).findIndex((each) => each.id === place.before_id)
     return index === -1 ? others(place.stage).length : index
   }
-  const at = (stage: Stage, index: number): Place => ({ stage, before_id: others(stage)[Math.max(0, index)]?.id ?? null })
+  const at = (stage: Stage, index: number): Place => ({
+    stage,
+    before_id: others(stage)[Math.max(0, index)]?.id ?? null,
+  })
   const index = indexIn(from)
   if (key === 'ArrowUp') return at(from.stage, index - 1)
   if (key === 'ArrowDown') return at(from.stage, index + 1)
@@ -166,10 +182,14 @@ export function Board({ columns, onMove, onAdd }: BoardProps) {
       sensors={sensors}
       collisionDetection={columnUnderMouse}
       // This screen has its own announcements, below, which say the position too.
-      accessibility={{ announcements: { onDragStart: silent, onDragOver: silent, onDragEnd: silent, onDragCancel: silent } }}
+      accessibility={{
+        announcements: { onDragStart: silent, onDragOver: silent, onDragEnd: silent, onDragCancel: silent },
+      }}
       onDragStart={({ active }) => {
         const id = Number(active.data.current?.card.current.dataset.deal)
-        const deal = Object.values(columns).flat().find((each) => each.id === id)
+        const deal = Object.values(columns)
+          .flat()
+          .find((each) => each.id === id)
         if (deal) setMoving({ deal, by: 'mouse', place: currentPlace(columns, deal) })
       }}
       onDragEnd={drop}

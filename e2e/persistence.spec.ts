@@ -25,8 +25,11 @@ test('an empty start stays empty, and every screen leads to a first record', asy
   for (const kind of ['organizations', 'contacts', 'deals']) expect(await server.api('GET', `/${kind}`)).toEqual([])
 
   for (const [path, button] of [
-    ['/', 'Add organization'], ['/organizations', 'Add organization'], ['/contacts', 'Add contact'],
-    ['/deals', 'Add deal'], ['/pipeline', 'Add deal'],
+    ['/', 'Add organization'],
+    ['/organizations', 'Add organization'],
+    ['/contacts', 'Add contact'],
+    ['/deals', 'Add deal'],
+    ['/pipeline', 'Add deal'],
   ] as const) {
     await page.goto(path)
     await page.locator('main .panel').getByRole('button', { name: button }).click()
@@ -39,7 +42,9 @@ test('an empty start stays empty, and every screen leads to a first record', asy
   await page.locator('main .panel').getByRole('button', { name: 'Add deal' }).click()
   await panel(page).getByLabel('Name').fill('First deal')
   await save(page, 'Add deal', 'Deal added')
-  await expect(page.getByRole('region', { name: 'New', exact: true }).getByRole('link', { name: 'First deal' })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'New', exact: true }).getByRole('link', { name: 'First deal' }),
+  ).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByText('1 open deal', { exact: true })).toBeVisible()
 })

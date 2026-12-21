@@ -10,4 +10,4 @@ router = APIRouter(prefix="/api/dashboard")
 @router.get("")
 def get(db: Db) -> DashboardOut:
     with db.read() as conn:
-        return dashboard.get_dashboard(conn)
+        return DashboardOut.model_validate(dashboard.get_dashboard(conn))
