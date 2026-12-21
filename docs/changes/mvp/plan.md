@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-How to build what `docs/spec.md` describes, using the stack in `docs/TECH_STACK.md`. Codes such as D3 are requirements in the spec, and SC numbers are success criteria in `docs/intent.md`.
+How to build what `docs/spec.md` describes, using the stack in `docs/TECH_STACK.md`. Codes such as D3 are requirements in the spec, and SC numbers are success criteria in `docs/changes/mvp/intent.md`.
 
 The plan assumes **mockup B, Current** (`docs/mockups/b-current.html`), which the spec now records. Choosing A or C changes only the sidebar in phase 1, the board's look in phase 6 and the dashboard's layout in phase 7.
 
@@ -51,9 +51,9 @@ There's no app code yet, so nearly everything is new. Tests are listed under Pro
 | `docs/spec.md` | Record the chosen mockup and its dashboard order, and the answers to the questions under Risks |
 | `docs/TECH_STACK.md` | Add `npm run seed:empty` to the list of commands |
 | `docs/STATUS.md` | How to run the app, a warning that both seed commands erase everything, and progress after each phase |
-| `docs/plan.md` | Mark each phase done |
+| `docs/changes/mvp/plan.md` | Mark each phase done |
 
-`README.md`, `docs/intent.md` and the mockups stay as they are. `.gitignore` already covers the database, packages and test output.
+`README.md`, `docs/changes/mvp/intent.md` and the mockups stay as they are. `.gitignore` already covers the database, packages and test output.
 
 ## Order of work
 

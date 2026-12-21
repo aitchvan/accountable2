@@ -19,7 +19,7 @@ Restart `npm run dev` after changing the backend. Frontend changes show up by th
 
 ## Progress
 
-The intent, spec and plan are agreed, and the design is mockup B, Current. Phases refer to `docs/plan.md`.
+The first change, the MVP, is built. The design is mockup B, Current (`docs/mockups/b-current.html`). Phases refer to `docs/changes/mvp/plan.md`.
 
 - **Phase 1, foundations:** done. Both servers, the database tables, the page frame and all three kinds of test.
 - **Phase 2, records and rules:** done. The API for organizations, contacts, deals, activities and timelines.
@@ -29,6 +29,7 @@ The intent, spec and plan are agreed, and the design is mockup B, Current. Phase
 - **Phase 6, pipeline:** done. Cards move by mouse or keyboard, and go back if saving fails.
 - **Phase 7, dashboard:** done. Headline figures, charts, funnel, follow-ups and recent activity.
 - **Phase 8, finish and check:** done, apart from the checks below. `npm test` passes and takes about 2 minutes.
+- **Docs reorganized for future changes:** done. `docs/spec.md` describes the whole product, and each change has a folder in `docs/changes/`.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 
@@ -43,5 +44,5 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
 - Run it on a Mac and on Linux. Everything so far was on Windows.
-- Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help (SC11, SC12).
-- Use it for a week of real work (SC13).
+- Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.
+- Use it for a week of real work.
