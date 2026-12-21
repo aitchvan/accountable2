@@ -17,7 +17,7 @@ export default defineConfig([
     extends: [reactHooks.configs.flat.recommended, jsxA11y.flatConfigs.recommended],
     languageOptions: { globals: globals.browser },
   },
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**/*.mjs', '.claude/hooks/*.mjs'], languageOptions: { globals: globals.node } },
   // Turns off the rules that Prettier's formatting would break. It has to be last.
   prettier,
 ])

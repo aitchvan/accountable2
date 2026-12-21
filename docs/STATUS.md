@@ -35,6 +35,8 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Docs reorganized for future changes:** done. `docs/spec.md` describes the whole product, and each change has a folder in `docs/changes/`.
 - **Coding standards:** done. `docs/STANDARDS.md` says how code should be written, and reviews check changes against it.
 - **Checks:** done. `npm run check` runs them all, and `npm test` now needs at least 80% unit test coverage.
+- **Hooks:** done. A pre-commit hook formats and checks what's staged. In Claude Code, one hook runs `npm run check:quick` at the end of each turn, and another blocks edits to `.env`.
+- **CI:** set up, but not run on GitHub yet. `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 

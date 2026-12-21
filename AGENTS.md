@@ -22,6 +22,8 @@ Run `npm run check` from the repo root before calling any piece of work finished
 - `npm run check:quick` leaves out the end-to-end and speed tests, for use while you work. It takes about a minute.
 - `npm run format` fixes the formatting.
 
+A pre-commit hook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`. In Claude Code, two more hooks (`.claude/hooks/`) run `npm run check:quick` at the end of each turn and block edits to `.env`.
+
 `npm test` runs all the unit tests (pytest, Vitest), a type check, and all the end-to-end and speed tests (Playwright), and exits with an error if any fail. It also fails if unit test coverage is under 80%, on either the frontend or the backend. It needs nothing else running, and never touches `data/accountable.db`.
 
 If something fails, fix the cause. Don't skip, delete or loosen a test to make it pass, and don't turn off or weaken a rule. If a rule doesn't suit the project, ask first.

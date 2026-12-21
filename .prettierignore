@@ -2,7 +2,8 @@
 **/*.md
 **/dist/
 **/coverage/
-.claude/
+.claude/*
+!.claude/hooks/
 .mcp.json
 assets/
 community_contributions/

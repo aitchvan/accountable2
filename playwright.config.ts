@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 4,
   timeout: 45_000,
   expect: { timeout: 7_000 },
-  reporter: 'list',
+  // CI uploads the report when something fails. scripts/test.mjs says which folder it goes in.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     channel: 'chrome',
     actionTimeout: 10_000,

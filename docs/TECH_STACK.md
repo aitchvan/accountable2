@@ -22,6 +22,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 The checks are Prettier, ESLint and tsc for the frontend, ruff and ty for the backend, and gitleaks for the whole repo. The repo root has TypeScript 6 only because typescript-eslint doesn't support TypeScript 7 yet. The frontend is built and type checked with its own TypeScript 7.
 
+lefthook runs the pre-commit hook. `npm install` sets it up. GitHub Actions runs `npm run check` on every push.
+
 Testing will cover:
 
 1. Unit tests for the frontend, using Vitest

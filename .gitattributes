@@ -1,0 +1,2 @@
+# Every computer gets the same line endings. Without this, git on Windows changes them, and Prettier fails.
+* text=auto eol=lf

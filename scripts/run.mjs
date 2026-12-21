@@ -7,12 +7,12 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const bin = (...parts) => path.join(root, 'node_modules', ...parts)
 
 /** Runs a command, then prints its output in one piece, so commands can run side by side. */
-export async function run(name, command, args, cwd = root) {
+export async function run(name, command, args, { cwd = root, env = {} } = {}) {
   const { ok, output } = await new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, FORCE_COLOR: '1' },
+      env: { ...process.env, FORCE_COLOR: '1', ...env },
     })
     let output = ''
     child.stdout.on('data', (data) => (output += data))
