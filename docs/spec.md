@@ -23,7 +23,7 @@ It should feel sharp, modern and professional. The dashboard and the pipeline ma
 
 ### Not included
 
-Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. No other systems are connected.
+Sign-in, user accounts or several users; following the computer's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data. No other systems are connected.
 
 ## Requirements
 
@@ -34,9 +34,10 @@ Sign-in, user accounts or several users; a dark mode or a layout for phones; AI 
 - **G3.** Every change is saved in the database before the app reports it as saved. If saving fails, the app says so and keeps what the user typed.
 - **G4.** Every screen has loading, empty and error states. An error state offers a retry. An empty section explains itself and has a button to add the first record; a search or filter with no matches offers to clear it.
 - **G5.** Everything can be done with a keyboard, focus is always visible, and text and controls meet WCAG AA contrast. Color is never the only sign of a status. Motion is cut out for people who ask their computer for less of it.
-- **G6.** The app supports current Google Chrome at 1280 pixels wide and up, in light mode.
+- **G6.** The app supports current Google Chrome at 1280 pixels wide and up, in light mode and dark mode.
 - **G7.** With 500 of each kind of record, every screen is usable within 1 second, and searching, sorting and dragging show no visible delay on an ordinary laptop. Handling more than that isn't a goal.
 - **G8.** After the first start, the app loads nothing from the internet. Fonts and icons come with it.
+- **G9.** A toggle on every page switches the whole app between light mode and dark mode, including charts, dialogs and messages. The app starts in light mode, whatever the computer's own setting. It remembers the choice in the browser, so a refresh, a restart or a seed command doesn't change it, and a page opens in the chosen mode without showing the other first.
 
 ### Records
 
@@ -247,7 +248,7 @@ JSON under `/api`. Lists return every record, which suits 500 of each; searching
 
 A table's address also holds its `search`, `sort`, `order` and `status`.
 
-- **Frame:** a fixed white sidebar with the five sections, and a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. A "Skip to content" link appears for keyboard users.
+- **Frame:** a fixed sidebar with the five sections and, at the bottom, the dark mode toggle, which has an icon and a label and is always in view. Beside it is a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. A "Skip to content" link appears for keyboard users.
 - **Dashboard:** headline figures across the top, then the open pipeline as a band of color with one block per open stage, as wide as its share of the value, then the line chart beside the bar chart, then the funnel across the full width, then follow-ups beside recent activity. Headline figures and the revenue chart are visible at 1280 by 800 without scrolling.
 - **Pipeline:** board totals above six equal columns with solid headings, which fit at 1280 pixels without sideways scrolling. Column headings stay visible while cards scroll. A gap shows where a dragged card will land.
 - **Tables:** search and filter sit above the table and the add button is in the page's header. The headings stay visible. Money and numbers are right-aligned.
@@ -258,7 +259,7 @@ A table's address also holds its `search`, `sort`, `order` and `status`.
 
 ### Brand
 
-From the `brand` skill, which wins if the two ever differ. The darker shades, tints and grays below aren't in the skill. They were chosen for this product, and each text color has at least 4.5 contrast on the backgrounds given.
+From the `brand` skill, which wins if the two ever differ. The darker shades, tints and grays below aren't in the skill. They were chosen for this product, and each text color has at least 4.5 contrast on the backgrounds given. These sections describe light mode, and "Dark mode" below says what changes.
 
 **Colors**
 
@@ -284,9 +285,39 @@ From the `brand` skill, which wins if the two ever differ. The darker shades, ti
 
 The brand has five colors for six stages. Raspberry isn't used for one, because it's also the alert color and would make a win look like a problem.
 
+**Dark mode**
+
+The base colors stay the same. Text on base Sea Green, Marigold and Coral is still Midnight. The rest changes as follows:
+
+| Item | Light mode | Dark mode |
+| --- | --- | --- |
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards, sidebar, dialogs and inputs | White | Black `#000000` |
+| Ink | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | `#4A6B78` | `#8FA6AF` |
+| Input outline | `#6B8791` | `#6B8791` |
+| Won | Midnight with white text, over `#E1E9EB` | Sea Mist with Midnight text, over `#1E3A45` |
+| Lost as a label | `#4A6B78` on `#F0F4F5` | `#8FA6AF` on `#04232E` |
+| Lost on the board | `#D3DDE0` with Midnight text, over `#E6ECEE` | `#46585F` with Sea Mist text, over `#12282F` |
+| Messages | Midnight with white text | Sea Mist with Midnight text |
+
+A lighter shade takes the place of each darker shade, and each tint is dark:
+
+| Color | Lighter shade | Tint |
+| --- | --- | --- |
+| Sea Green | `#5CE8C3` | `#063A2E` |
+| Marigold | `#FFD27A` | `#3D2E0A` |
+| Coral | `#FAAB92` | `#432117` |
+| Cerulean | `#62C0DF` | `#0A3444` |
+| Raspberry | `#F98BA5` | `#471524` |
+
+- **Lighter shades** are for colored text on black, the page background or the color's own tint. As the background of a button, heading, label or message, a lighter shade has Midnight text.
+- Won keeps the strongest contrast of the six stages, and Lost is a muted gray that can't be mistaken for it.
+- Text and controls meet the same contrast rules as in light mode (G5).
+
 **Charts**
 
-- The revenue line is dark Sea Green, because the base color is too faint for a line on white. The deals won bars are Sea Green, and the funnel and open pipeline use the stage colors.
+- The revenue line is dark Sea Green, because the base color is too faint for a line on white. In dark mode it's the lighter shade. The deals won bars are Sea Green, and the funnel and open pipeline use the stage colors.
 - Bars, funnel stages and the open pipeline's blocks are labeled with their figures, so nobody has to rely on a pale color. The revenue line labels its best and latest months. Axis text is secondary ink and gridlines are faint.
 - Fills are flat, or a tint under the line. No gradients.
 
@@ -304,11 +335,11 @@ The brand has five colors for six stages. Raspberry isn't used for one, because 
 
 **Surfaces**
 
-- The page background is `#F0F4F5`. Panels are white with 12-pixel rounded corners, a very soft shadow and no outline. Pipeline cards are the same, with 10-pixel corners.
+- The page background is `#F0F4F5`, or `#04232E` in dark mode. Panels are white, or black in dark mode, with 12-pixel rounded corners, a very soft shadow and no outline. Pipeline cards are the same, with 10-pixel corners.
 - No panel or card has a border on one edge, including to show a card's stage or lateness, and there's no line across the top of the page.
-- Buttons and inputs have 8-pixel corners. Inputs do have an outline, `#6B8791`, so they can be seen on white.
+- Buttons and inputs have 8-pixel corners. Inputs do have an outline, `#6B8791`, so they can be seen on white and on black.
 - Spacing is mostly in steps of 4 pixels: 24 between panels and 20 inside them, with 12 inside pipeline cards.
-- The sidebar is white, and the current section has Midnight text on a Sea Green tint.
+- The sidebar is the same color as panels, and the current section has ink text on a Sea Green tint.
 
 **Logo**
 
@@ -322,7 +353,7 @@ The brand has no logo, so the name "Accountable" is set in Instrument Sans, semi
 
 **Design tokens**
 
-Colors, fonts, sizes, corners and shadows are defined once as CSS variables in the Tailwind theme, `frontend/src/styles/theme.css`, and named for their job (`surface`, `ink`, `alert`). Screens use those names for every color.
+Colors, fonts, sizes, corners and shadows are defined once as CSS variables in the Tailwind theme, `frontend/src/styles/theme.css`, and named for their job (`surface`, `ink`, `alert`). Screens use those names for every color. Dark mode gives the same names other values, in that file only, so no screen has colors of its own for it.
 
 ## Known limits
 
@@ -336,7 +367,7 @@ Colors, fonts, sizes, corners and shadows are defined once as CSS variables in t
 `npm test` runs everything and needs nothing else running. It uses temporary databases and its own ports, never `data/accountable.db`.
 
 - **Backend (pytest):** every rule in "Deals and stages" and "Deleting"; the dashboard figures against a small set of records worked out by hand; month ends and year ends; that sample data obeys the rules; and that a restart neither refills an empty database nor changes a used one. Tests set "today" themselves.
-- **Frontend (Vitest):** search, sort and filter; form checks; totals after a move; going back after a failed save; and formats. A type check runs alongside.
-- **End to end (Playwright, in Chrome):** adding, finding, sorting, editing and deleting records; activities and follow-ups; dragging within and between columns and then refreshing; the dashboard's figures; a restart and both seed commands. Automatic accessibility checks cover every kind of screen. Any unexpected browser console error or request to another address fails the test.
+- **Frontend (Vitest):** search, sort and filter; form checks; totals after a move; going back after a failed save; the dark mode toggle; and formats. A type check runs alongside.
+- **End to end (Playwright, in Chrome):** adding, finding, sorting, editing and deleting records; activities and follow-ups; dragging within and between columns and then refreshing; the dashboard's figures; the dark mode toggle, and that the choice survives a refresh; a restart and both seed commands. Automatic accessibility checks cover every kind of screen in both modes. Any unexpected browser console error or request to another address fails the test.
 - **Speed (Playwright, by itself at the end):** G7, with 500 of each kind of record.
-- **By hand:** a person uses the whole app in a real browser and checks every screen by eye at 1280 and 1920 pixels, because passing tests is necessary but isn't enough.
+- **By hand:** a person uses the whole app in a real browser and checks every screen by eye at 1280 and 1920 pixels in both modes, because passing tests is necessary but isn't enough.

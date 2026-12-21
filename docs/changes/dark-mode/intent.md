@@ -20,7 +20,7 @@ A dark mode with a toggle on every page, across every section.
 ## Decisions
 
 - The toggle sits at the bottom of the sidebar, with an icon and a label.
-- Dark backgrounds are deep shades of Midnight: the page is darker than `#073B4C`, and panels are a step lighter than the page. Text is Sea Mist, as spec.md says for dark backgrounds.
+- Dark backgrounds follow the brand skill: the page is `#04232E`, a deep shade of Midnight, and panels and cards are black. Text is Sea Mist.
 - In dark mode, Won is inverted to a Sea Mist fill with Midnight text, so it stays the strongest-contrast stage. Lost becomes a muted dark gray, distinct from Won.
 
 ## Not in this change
