@@ -4,9 +4,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today, and it's the authority on what Accountable does.
+Read `docs/spec.md` first. It summarizes the whole product as it stands today, and has an index to the detail. Then read only the area files in `docs/specs/` that the change touches. Together they're the authority on what Accountable does.
 
-- `docs/spec.md`: what the product does and how it's designed
+- `docs/spec.md`: the summary of the product, and the index to the area files
+- `docs/specs/<area>.md`: one file per product area, such as `docs/specs/deals.md`: what the product does and how it's designed in that area
 - `docs/changes/<branch name>/`: one folder for each change, named after its branch, with its `intent.md` (what and why) and `plan.md` (how)
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: how code should be written. Read it before writing or changing any code
@@ -14,6 +15,8 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 - `docs/REVIEW.md`: how changes are reviewed
 
 Only read the folder in `docs/changes/` for the change you're working on. The others are history, and may no longer match the product. The exception is `docs/IMPROVE.md`, which reads every change's `review.md`.
+
+Keep the specs up to date in the same change. If a change alters what the product does or how it's designed, update each area file it touches. If it adds, renames or removes an area, add, rename or remove its file in `docs/specs/` and update the index in `docs/spec.md`. Don't change the requirement codes of existing rules; give new requirements new codes.
 
 ## Checks and tests
 
