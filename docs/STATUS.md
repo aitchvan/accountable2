@@ -38,7 +38,7 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Hooks:** done. A pre-commit hook formats and checks what's staged. In Claude Code, one hook runs `npm run check:quick` at the end of each turn, and another blocks edits to `.env`.
 - **CI:** done. `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch.
 - **Dark mode:** done. A toggle at the bottom of the sidebar switches the whole app, and the browser remembers the choice. The accessibility checks run in both modes. See `docs/changes/dark-mode/`.
-- **Improving the harness:** done. `docs/IMPROVE.md` says what to go over before each merge.
+- **Improving the harness:** done. `docs/IMPROVE.md` says what to go over before each merge. Each change's review findings are kept in its folder as `review.md`, so that a mistake made twice can be spotted.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 

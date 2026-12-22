@@ -13,7 +13,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 - `docs/STATUS.md`: what's done so far
 - `docs/REVIEW.md`: how changes are reviewed
 
-Only read the folder in `docs/changes/` for the change you're working on. The others are history, and may no longer match the product.
+Only read the folder in `docs/changes/` for the change you're working on. The others are history, and may no longer match the product. The exception is `docs/IMPROVE.md`, which reads every change's `review.md`.
 
 ## Checks and tests
 
