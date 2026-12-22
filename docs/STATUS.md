@@ -56,3 +56,8 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 - Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.
 - Look at every screen in dark mode at 1920 wide. The dashboard, pipeline, deals, forms and dialogs have been checked at 1280.
 - Use it for a week of real work.
+
+## Ideas for later
+
+- Make the UI easy to use on tablets and mobile phones. At the moment it only works well on a desktop.
+- Make every screen responsive, so the layout fits every device size from small phones to wide desktop screens.
