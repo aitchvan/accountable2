@@ -27,7 +27,7 @@ Times are stored in UTC and dates as plain dates. "Today" is the date on the use
 - `created_by` and `updated_by` link to `users`. They're empty for sample data (U12). A new record sets both to the person who added it.
 - Links to organizations and main contacts are cleared when the record is deleted (`ON DELETE SET NULL`). Activities and stage changes are deleted with their record (`ON DELETE CASCADE`).
 - SQLite ignores these rules unless told otherwise. They're turned on for each connection with `sqlite3`'s `setconfig`, which needs no raw SQL.
-- The ids of deleted organizations, contacts, deals and activities are never given to new ones (`AUTOINCREMENT` in SQLite, identity columns in Postgres).
+- The ids of deleted organizations, contacts, deals and activities are never given to new ones (`AUTOINCREMENT` in SQLite, sequences in Postgres).
 - Checks in the database enforce the allowed stages, statuses and types, a value of zero or more, the range of probability, and that an activity has exactly one of `contact_id` and `deal_id`.
 - Money is stored as whole cents to avoid rounding errors.
 - `position` orders cards within a stage. A move renumbers the column the card lands in.

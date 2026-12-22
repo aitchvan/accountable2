@@ -57,8 +57,10 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 
 ## Still to check
 
+- Multi-user: Supabase's tables were still open to anyone with the publishable key on 22 Dec 2026, because migration `0003` hadn't run on the live database. Turn off both kinds of sign-up in the dashboard, restart the app, and look at the security advisor.
+- Multi-user: the review's nits and undecided points, and dark mode's findings, are still open. They're in each change's `review.md`.
 - Multi-user, needs your Supabase account: start the app once so the newest migration runs, then check that Supabase's security advisor no longer lists tables without row-level security. Also run the migrations against Supabase, sign in with a real user from the Supabase dashboard, walk every page, search, the menu and sign out, and check that `npm run seed` refuses with its message. Then deploy from `render.yaml` and measure the first request after a sleep against the one-second budget (G7). Render's build assumes it can install uv and Node 24; that hasn't been run on Render yet.
-- Multi-user: the one-second limit on each unit test is checked on the backend only. It's timed in a run of its own, without coverage, which had pushed tests over the limit on a slow day.
+- Multi-user: the one-second limit on each unit test is checked on the backend only. The backend's is timed in a run of its own, without coverage, which had pushed tests over the limit on a slow day.
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
 - Run it on a Mac, and start it on Linux with `npm run dev`. The unit tests pass on Linux in CI, and everything else so far was on Windows.
 - Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.

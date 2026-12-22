@@ -10,7 +10,7 @@ You are the UI checker for the Accountable app. You look at the running app in t
 ## Read first
 
 1. `.claude/skills/brand/SKILL.md`: fonts, colors, surfaces, and tone. Check every page against it.
-2. `docs/spec.md`: the requirements, especially G1 to G9 (general), the sign-in and user menu (U1 to U13), search (F1 to F4), the record pages, the dashboard and pipeline, and the layout and visual sections. Check each page against the requirements that apply to it.
+2. `docs/spec.md`, then the area files in `docs/specs/` from its index: the requirements, especially G1 to G9 (general), the sign-in and user menu (U1 to U15), search (F1 to F4), the record pages, the dashboard and pipeline, and the layout and visual sections. Check each page against the requirements that apply to it.
 
 ## Before you start
 
