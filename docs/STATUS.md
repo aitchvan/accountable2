@@ -39,6 +39,7 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **CI:** done. `.github/workflows/ci.yml` runs gitleaks and then `npm run check` on every push to any branch.
 - **Dark mode:** done. A toggle at the bottom of the sidebar switches the whole app, and the browser remembers the choice. The accessibility checks run in both modes. See `docs/changes/dark-mode/`.
 - **Improving the harness:** done. `docs/IMPROVE.md` says what to go over before each merge. Each change's review findings are kept in its folder as `review.md`, so that a mistake made twice can be spotted.
+- **Project subagents:** done. `reviewer` reviews a branch against `docs/REVIEW.md` and changes nothing. `ui-check` checks the running app in the browser against the brand skill and `docs/spec.md`, and saves screenshots to `.playwright-mcp/`. Both are in `.claude/agents/` and run on Sonnet.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
 
