@@ -34,7 +34,7 @@ test('with no match, the results say so, and the button clears the search', asyn
   await page.goto('/')
   const box = page.getByRole('searchbox', { name: 'Search' })
   await box.fill('zzz nothing')
-  await expect(page.getByText('No matches for “zzz nothing”.')).toBeVisible()
+  await expect(page.getByText('No matches for “zzz nothing”. Try part of the name.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear search' }).click()
   await expect(box).toHaveValue('')
   await expect(page.getByRole('region', { name: 'Search results' })).toHaveCount(0)

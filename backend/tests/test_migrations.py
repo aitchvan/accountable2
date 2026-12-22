@@ -64,8 +64,8 @@ def test_the_models_match_the_migrations(tmp_path):
     database.close()
 
 
-def test_going_back_and_forward_keeps_existing_rows(tmp_path):
-    database = Database(sqlite_url(tmp_path / "old.db"))
+def test_going_back_and_forward_keeps_existing_rows(database_path):
+    database = Database(sqlite_url(database_path))
     with database.engine.begin() as conn:
         conn.execute(text("insert into organizations (created_at, name) values ('2026-12-01 09:00:00', 'Halden')"))
     _go_back_to(database, "0001")
@@ -78,8 +78,8 @@ def test_going_back_and_forward_keeps_existing_rows(tmp_path):
     database.close()
 
 
-def test_a_database_made_before_migrations_existed_is_kept(tmp_path):
-    url = sqlite_url(tmp_path / "before.db")
+def test_a_database_made_before_migrations_existed_is_kept(database_path):
+    url = sqlite_url(database_path)
     database = Database(url)
     _go_back_to(database, "0001")
     with database.engine.begin() as conn:

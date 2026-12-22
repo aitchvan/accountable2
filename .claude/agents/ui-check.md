@@ -1,7 +1,7 @@
 ---
 name: ui-check
 description: Checks the running Accountable app in the browser with the Playwright MCP server. Opens each page, takes a screenshot, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. Saves screenshots to .playwright-mcp/ and never changes code or data. Use when asked to check the UI or look at the app in the browser.
-tools: Read, Grep, Glob, Bash(curl:*), mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_click, mcp__playwright__browser_press_key, mcp__playwright__browser_resize, mcp__playwright__browser_wait_for, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_tabs, mcp__playwright__browser_close
+tools: Read, Grep, Glob, Bash(curl:*), mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_press_key, mcp__playwright__browser_resize, mcp__playwright__browser_wait_for, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_tabs, mcp__playwright__browser_close
 model: sonnet
 ---
 

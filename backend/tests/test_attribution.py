@@ -3,11 +3,13 @@
 from datetime import timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend import clock
-from backend.auth.fake_sign_in import TEST_PERSON
+from backend.auth.fake_sign_in import TEST_PERSON, TEST_TOKEN
 from backend.db.schema import activities, contacts, deals, organizations
+from backend.main import create_app
 from backend.services.users import Person
 
 ANA = Person("user-ana", "ana@example.com", "Ana Lee")
@@ -132,11 +134,16 @@ def test_sample_data_has_no_person(db):
     assert rows and all(tuple(row) == (None, None) for row in rows)
 
 
-def test_sample_data_responses_show_no_names(api, db):
-    from backend.seed import reset
+@pytest.fixture
+def sample_api(filled_path):
+    app = create_app(filled_path)
+    with TestClient(app, base_url="http://127.0.0.1", headers={"Authorization": f"Bearer {TEST_TOKEN}"}) as client:
+        yield client
+    app.state.db.close()
 
-    reset(db, empty=False)
-    deal = api.get("/api/deals").json()[0]
+
+def test_sample_data_responses_show_no_names(sample_api):
+    deal = sample_api.get("/api/deals").json()[0]
     assert deal["added_by"] is None
     assert deal["changed_by"] is None
     assert deal["updated_at"] is None

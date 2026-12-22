@@ -33,10 +33,10 @@ def test_matching_ignores_case_and_surrounding_spaces(api, records, term):
 
 
 def test_results_are_grouped_with_their_totals(api, make, records):
-    for index in range(30):
+    for index in range(26):
         make.deal(f"Pilot {index:02d}")
     found = _search(api, "pilot")
-    assert found["deals"]["total"] == 30
+    assert found["deals"]["total"] == 26
     assert len(found["deals"]["items"]) == 25  # only the first few are sent, and the total says how many there are
     assert found["organizations"] == {"total": 0, "items": []}
 

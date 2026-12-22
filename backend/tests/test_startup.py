@@ -1,4 +1,3 @@
-import shutil
 import sys
 
 import pytest
@@ -19,10 +18,13 @@ def path(tmp_path):
 def start(path):
     """Starts the app on a database, as `npm run dev` does, and signs in as the test account."""
     headers = {"Authorization": f"Bearer {TEST_TOKEN}"}
-    return TestClient(create_app(path), base_url="http://127.0.0.1", headers=headers)
+    client = TestClient(create_app(path), base_url="http://127.0.0.1", headers=headers)
+    # Entered, so its requests share one event loop. Otherwise each request starts one of its own, which is slow.
+    return client.__enter__()
 
 
 def stop(client):
+    client.__exit__(None, None, None)
     client.app.state.db.close()
 
 
@@ -49,53 +51,43 @@ def test_a_new_database_is_filled_once(path):
     stop(app)
 
 
-@pytest.fixture(scope="session")
-def filled_template(tmp_path_factory):
-    """A database the app has already filled, made once and copied, so a restart test starts from a used file."""
-    path = tmp_path_factory.mktemp("filled") / "filled.db"
-    app = start(path)
-    stop(app)
-    return path
-
-
-def test_a_restart_keeps_the_records_and_fills_nothing(tmp_path, filled_template):
-    path = shutil.copy(filled_template, tmp_path / "restart.db")
-    first = start(path)
+def test_a_restart_keeps_the_records_and_fills_nothing(filled_path):
+    first = start(filled_path)
     first.post("/api/organizations", json={"name": "Mine"})
     deal = first.get("/api/deals").json()[0]
     first.delete(f"/api/deals/{deal['id']}")
     before = [first.get(f"/api/{kind}").json() for kind in ("organizations", "contacts", "deals", "dashboard")]
     stop(first)
 
-    again = start(path)
+    again = start(filled_path)
     assert counts(again) == (26, 60, 49)
     assert [again.get(f"/api/{kind}").json() for kind in ("organizations", "contacts", "deals", "dashboard")] == before
     stop(again)
 
 
-def test_the_empty_seed_works_while_the_app_is_running(path, monkeypatch, capsys):
-    app = start(path)
+def test_the_empty_seed_works_while_the_app_is_running(filled_path, monkeypatch, capsys):
+    app = start(filled_path)
     app.post("/api/organizations", json={"name": "Mine"})
+    assert counts(app) == (26, 60, 50)
 
-    assert "no records" in seed_command(monkeypatch, capsys, path, "--empty")
+    assert "no records" in seed_command(monkeypatch, capsys, filled_path, "--empty")
     assert counts(app) == (0, 0, 0)
     assert app.get("/api/dashboard").json()["has_records"] is False
     stop(app)
 
 
-def test_the_sample_seed_works_while_the_app_is_running(path, monkeypatch, capsys):
-    seed_command(monkeypatch, capsys, path, "--empty")
-    app = start(path)
+def test_the_sample_seed_works_while_the_app_is_running(database_path, monkeypatch, capsys):
+    app = start(database_path)
     app.post("/api/organizations", json={"name": "First"})
     assert counts(app) == (1, 0, 0)
 
-    assert "sample data" in seed_command(monkeypatch, capsys, path)
+    assert "sample data" in seed_command(monkeypatch, capsys, database_path)
     assert counts(app) == (25, 60, 50)
     stop(app)
 
 
-def test_an_empty_database_stays_empty_after_a_restart(path, monkeypatch, capsys):
-    seed_command(monkeypatch, capsys, path, "--empty")
-    app = start(path)
+def test_an_empty_database_stays_empty_after_a_restart(filled_path, monkeypatch, capsys):
+    seed_command(monkeypatch, capsys, filled_path, "--empty")
+    app = start(filled_path)
     assert counts(app) == (0, 0, 0)
     stop(app)

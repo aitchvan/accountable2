@@ -24,7 +24,7 @@ test.describe('signed out', () => {
     await page.getByRole('button', { name: 'Sign in' }).click()
     await expect(page.getByLabel('Password')).toHaveCount(0)
     await expect(page).toHaveURL(/\/contacts$/)
-    await expect(page.getByRole('heading', { name: 'Contacts' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Contacts' })).toBeVisible()
   })
 
   test('a wrong password shows the message and keeps the email', async ({ page }) => {

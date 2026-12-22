@@ -34,7 +34,7 @@ export function SignInScreen({ variant = 'page', onSignIn }: Props) {
     }
   }
 
-  const title = <h1 className="font-serif text-title">Accountable</h1>
+  const title = <h1>Accountable</h1>
   const panel = (
     <form onSubmit={submit} className="bg-surface shadow-panel rounded-panel flex w-full max-w-sm flex-col gap-4 p-8">
       {variant === 'dialog' ? <Dialog.Title asChild>{title}</Dialog.Title> : title}

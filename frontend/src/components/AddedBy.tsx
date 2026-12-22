@@ -8,9 +8,7 @@ export const SAMPLE_DATA = 'Sample data'
 export function AddedBy({ record }: { record: Attribution }) {
   return (
     <>
-      <Detail label="Added by">
-        {record.added_by ? `${record.added_by}, ${formatFullMoment(record.created_at)}` : SAMPLE_DATA}
-      </Detail>
+      <Detail label="Added by">{`${record.added_by ?? SAMPLE_DATA}, ${formatFullMoment(record.created_at)}`}</Detail>
       {record.changed_by && record.updated_at && record.updated_at !== record.created_at && (
         <Detail label="Last changed by">{`${record.changed_by}, ${formatFullMoment(record.updated_at)}`}</Detail>
       )}

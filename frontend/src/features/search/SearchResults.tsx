@@ -32,7 +32,7 @@ export function SearchResults({ term, results, failed, onPick, onClear }: Props)
   if (total === 0) {
     return (
       <Panel>
-        <p>No matches for “{term.trim()}”.</p>
+        <p>No matches for “{term.trim()}”. Try part of the name.</p>
         <Button look="plain" className="mt-3" onClick={onClear}>
           Clear search
         </Button>

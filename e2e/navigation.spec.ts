@@ -12,6 +12,25 @@ test('opens on the dashboard and reaches every section', async ({ page }) => {
   }
 })
 
+test('the top bar goes across the page above the sidebar, and both stay in view', async ({ page, server }) => {
+  server.seed()
+  await page.goto('/contacts')
+  await expect(page.getByRole('rowheader')).toHaveCount(60)
+  const bar = page.getByRole('banner')
+  const sidebar = page.getByRole('navigation', { name: 'Sections' })
+  for (const scrolled of [0, 1000]) {
+    await page.evaluate((top) => window.scrollTo(0, top), scrolled)
+    const { width } = await page.evaluate(() => ({ width: document.documentElement.clientWidth }))
+    const box = (await bar.boundingBox())!
+    expect(box).toMatchObject({ x: 0, y: 0, width })
+    expect((await sidebar.boundingBox())!.y).toBeGreaterThanOrEqual(box.height)
+    await expect(sidebar.getByRole('link', { name: 'Pipeline' })).toBeInViewport({ ratio: 1 })
+  }
+  // The table's headings stop just below the bar, not behind it.
+  const headings = (await page.getByRole('columnheader').first().boundingBox())!
+  expect(headings.y).toBeCloseTo((await bar.boundingBox())!.height, 0)
+})
+
 test('back and refresh work', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Contacts' }).click()

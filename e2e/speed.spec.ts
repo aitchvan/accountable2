@@ -70,10 +70,11 @@ test('searching and sorting show no delay', async ({ page }) => {
   await page.goto('/deals')
   await page.getByRole('link', { name: 'Deal number 500' }).waitFor()
   await watchDelays(page)
-  await page.getByRole('searchbox').pressSequentially('number 4', { delay: 60 })
+  const box = page.getByRole('searchbox', { name: 'Search deals' })
+  await box.pressSequentially('number 4', { delay: 60 })
   await expect(page.getByText('111 of 500 deals')).toBeVisible()
   const search = await longestDelay(page)
-  await page.getByRole('searchbox').fill('')
+  await box.fill('')
   await expect(page.getByText('500 deals', { exact: true })).toBeVisible()
   await longestDelay(page)
   await page.getByRole('button', { name: 'Value', exact: true }).click()
@@ -83,6 +84,15 @@ test('searching and sorting show no delay', async ({ page }) => {
   console.log(`Search: ${search} ms at most for a key. Sort: ${sort} ms`)
   expect(search).toBeLessThan(NO_DELAY)
   expect(sort).toBeLessThan(NO_DELAY)
+})
+
+test('the top bar finds records within a second', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.recharts-area-curve').waitFor()
+  const box = page.getByRole('searchbox', { name: 'Search', exact: true })
+  const found = await timed(() => box.fill('number 4'), page.getByRole('heading', { name: 'Deals (111)' }))
+  console.log(`Top bar search: ${found} ms`)
+  expect(found).toBeLessThan(USABLE)
 })
 
 test('dragging shows no delay', async ({ page }) => {

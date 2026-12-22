@@ -51,7 +51,7 @@ it('says so when nothing matches, and the button clears the search (F4)', async 
   fakeApi({ 'GET /search?q=zzz': none })
   const { user } = renderApp(<SearchBox />)
   await user.type(box(), 'zzz')
-  expect(await screen.findByText('No matches for “zzz”.')).toBeInTheDocument()
+  expect(await screen.findByText('No matches for “zzz”. Try part of the name.')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Clear search' }))
   expect(box()).toHaveValue('')
   await waitFor(() => expect(screen.queryByRole('region', { name: 'Search results' })).not.toBeInTheDocument())

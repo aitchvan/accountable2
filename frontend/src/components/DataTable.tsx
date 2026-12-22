@@ -163,7 +163,7 @@ export function DataTable<T extends { id: number; name: string }>({
               ))}
               <col className="w-20" />
             </colgroup>
-            <thead className="bg-surface sticky top-0 z-10">
+            <thead className="bg-surface sticky top-14 z-10">
               <tr>
                 {columns.map((column) => {
                   const sorted = address.sort === column.id

@@ -33,16 +33,22 @@ const SECTIONS = [
 export function Frame() {
   useEffect(() => followSystem(), [])
   return (
-    <div className="grid min-h-screen grid-cols-[200px_minmax(0,1fr)]">
+    <div className="grid min-h-screen grid-cols-[200px_minmax(0,1fr)] grid-rows-[auto_1fr]">
       <a
         href="#content"
-        className="bg-surface rounded-control sr-only z-20 px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="bg-surface rounded-control sr-only z-30 px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
+      <header className="bg-page sticky top-0 z-20 col-span-2 flex h-14 items-center">
+        <p className="w-[200px] flex-none px-6 text-[19px] font-semibold tracking-[-0.02em]">Accountable</p>
+        <div className="flex flex-1 items-center justify-between gap-6 px-6">
+          <SearchBox />
+          <UserMenu />
+        </div>
+      </header>
       <aside className="bg-surface px-3">
-        <div className="sticky top-0 flex h-screen flex-col py-6">
-          <p className="mb-7 px-3 text-[19px] font-semibold tracking-[-0.02em]">Accountable</p>
+        <div className="sticky top-14 h-[calc(100vh-3.5rem)] py-6">
           <nav aria-label="Sections" className="grid gap-1">
             {SECTIONS.map(({ to, label, icon: Icon }) => (
               <NavLink
@@ -62,17 +68,9 @@ export function Frame() {
           </nav>
         </div>
       </aside>
-      <div className="min-w-0">
-        <header className="flex h-14 items-center gap-6 px-6">
-          <div className="flex-1">
-            <SearchBox />
-          </div>
-          <UserMenu />
-        </header>
-        <main id="content" tabIndex={-1} className="min-w-0 outline-none">
-          <Outlet />
-        </main>
-      </div>
+      <main id="content" tabIndex={-1} className="min-w-0 outline-none">
+        <Outlet />
+      </main>
       <ScrollRestoration />
     </div>
   )
@@ -80,13 +78,13 @@ export function Frame() {
 
 type PageProps = { title: string; label?: ReactNode; actions?: ReactNode; children: ReactNode; fill?: boolean }
 
-/** A screen's heading and main action. With `fill`, the screen is exactly as tall as the window. */
+/** A screen's heading and main action. With `fill`, it takes exactly the height the top bar (h-14) leaves. */
 export function Page({ title, label, actions, children, fill }: PageProps) {
   useEffect(() => {
     document.title = title === 'Dashboard' ? 'Accountable' : `${title} - Accountable`
   }, [title])
   return (
-    <div className={`px-6 pt-[22px] ${fill ? 'flex h-screen flex-col' : 'pb-8'}`}>
+    <div className={`px-6 pt-[22px] ${fill ? 'flex h-[calc(100vh-3.5rem)] flex-col' : 'pb-8'}`}>
       <header className="mb-4 flex min-h-[38px] items-center justify-between gap-6">
         <div className="flex min-w-0 items-center gap-3">
           <h1 className="min-w-0 break-words">{title}</h1>

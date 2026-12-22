@@ -26,7 +26,7 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 
 A table's address also holds its `search`, `sort`, `order` and `status`. Signed out, every address shows the sign-in screen (U1).
 
-- **Frame:** a top bar across the page holds the search box (F1) and, at its right end, the user menu under the person's initials (U13). Below it is a fixed sidebar with the five sections, and beside it a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. The top bar has no line under it. A "Skip to content" link appears for keyboard users.
+- **Frame:** a top bar across the page, which stays in view, holds the name "Accountable", the search box (F1) and, at its right end, the user menu under the person's initials (U13). Below it is a fixed sidebar with the five sections, and beside it a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. The top bar has no line under it. A "Skip to content" link appears for keyboard users.
 
 - **Forms:** adding and editing use a panel that slides in from the right, so the user keeps their place. Closing it with unsaved changes asks first. Organization and contact pickers can be searched, and people at the deal's organization come first. A date that's only partly typed is caught.
 - **Messages:** a short message confirms each save or delete, then goes after a few seconds. Errors stay until dismissed. The board shows a card's move without a message.

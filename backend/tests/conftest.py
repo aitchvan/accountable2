@@ -3,14 +3,22 @@ from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, event
 
 from backend import clock
 from backend.auth.fake_sign_in import TEST_TOKEN
 from backend.db.connection import Database, sqlite_url
 from backend.main import create_app
-from backend.seed import reset
+from backend.seed import reset, set_up_if_new
 
 NOW = datetime(2026, 12, 21, 14, 0)
+
+
+@event.listens_for(Engine, "connect")
+def _skip_waiting_for_the_disk(connection, _record):
+    """The tests' databases are thrown away, so they needn't survive a power cut. Nothing else about them changes."""
+    connection.execute("pragma synchronous = off")
+    connection.execute("pragma journal_mode = memory")
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -48,9 +56,26 @@ def empty_database(tmp_path_factory):
     return path
 
 
+@pytest.fixture(scope="session")
+def filled_database(tmp_path_factory):
+    """A database filled with the sample data as a first start fills it, made once and copied."""
+    path = tmp_path_factory.mktemp("template") / "filled.db"
+    clock.set_now(NOW)
+    database = Database(sqlite_url(path))
+    set_up_if_new(database)
+    database.close()
+    clock.set_now(None)
+    return path
+
+
 @pytest.fixture
 def database_path(tmp_path, empty_database):
     return shutil.copy(empty_database, tmp_path / "test.db")
+
+
+@pytest.fixture
+def filled_path(tmp_path, filled_database):
+    return shutil.copy(filled_database, tmp_path / "filled.db")
 
 
 @pytest.fixture

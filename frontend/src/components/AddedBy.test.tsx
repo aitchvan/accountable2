@@ -30,9 +30,9 @@ describe('who added and changed a record', () => {
     expect(screen.getByText(/Ana Lee, .*2026/)).toBeInTheDocument()
   })
 
-  it('says sample data when there is no person behind the record', () => {
+  it('says sample data, with the date, when there is no person behind the record', () => {
     show({ added_by: null })
-    expect(screen.getByText(SAMPLE_DATA)).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`^${SAMPLE_DATA}, .*2026`))).toBeInTheDocument()
     expect(screen.queryByText('Last changed by')).not.toBeInTheDocument()
   })
 

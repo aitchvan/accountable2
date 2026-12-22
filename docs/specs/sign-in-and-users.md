@@ -20,7 +20,7 @@ The sign-in screen is one white panel in the middle of the page, with the name "
 - **U9.** Each organization, contact, deal and activity records who added it, when, and who last changed it. Record pages show "Added by" and "Last changed by", each with the name and the date. An activity's timeline entry shows who logged it.
 - **U10.** A person's name is their display name from Supabase. With no display name, their email address is used. Records show the name from the person's most recent request.
 - **U11.** "Last changed" counts every saved change. That includes moving a deal on the board, marking a follow-up done, and a deal won by someone, which makes its main contact a customer (D4).
-- **U12.** Records with no person behind them, such as the sample data, show "Sample data" as who added them and have no "Last changed by" line.
+- **U12.** Records with no person behind them, such as the sample data, show "Sample data" as who added them, with the date, and have no "Last changed by" line.
 
 ## User menu
 

@@ -35,6 +35,6 @@ test('sample data shows Sample data instead of a person', async ({ page, server 
   server.seed()
   const [deal] = await server.api<{ id: number }[]>('GET', '/deals')
   await page.goto(`/deals/${deal!.id}`)
-  await expect(page.getByText('Sample data')).toBeVisible()
+  await expect(page.getByText(/^Sample data, \d+ \w+ \d{4}/)).toBeVisible()
   await expect(page.getByText('Last changed by')).toHaveCount(0)
 })
