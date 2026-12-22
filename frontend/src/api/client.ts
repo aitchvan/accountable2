@@ -17,10 +17,10 @@ const SIGN_IN_AGAIN = 'Sign in to continue.'
 // Answers that come with a message the person can act on: refused input, a missing record, a session, or sign-in being unavailable.
 const EXPLAINED = [401, 404, 422, 503]
 
-function headersFor(hasBody: boolean): Record<string, string> {
+async function headersFor(hasBody: boolean): Promise<Record<string, string>> {
   const headers: Record<string, string> = {}
   if (hasBody) headers['content-type'] = 'application/json'
-  const token = sessionToken()
+  const token = await sessionToken()
   if (token) headers.authorization = `Bearer ${token}`
   return headers
 }
@@ -30,7 +30,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: headersFor(body !== undefined),
+      headers: await headersFor(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {

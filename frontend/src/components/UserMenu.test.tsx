@@ -40,12 +40,13 @@ it('shows the initials of the name, and who is signed in', async () => {
 
 it('uses the email when there is no name', () => {
   menuFor({ ...ana, displayName: null })
-  expect(screen.getByRole('button', { name: 'Account menu for ana.lee@example.com' })).toHaveTextContent('AL')
+  expect(screen.getByRole('button', { name: 'Account menu for ana.lee@example.com' })).toHaveTextContent(/^A(?!L)/)
 })
 
-it('works out initials from one word and from none', () => {
-  expect(initialsOf('Priya', 'p@example.com')).toBe('PR')
-  expect(initialsOf(null, 'hiren@example.com')).toBe('HI')
+it('takes one letter from each of the first and last words, or one from the email (U13)', () => {
+  expect(initialsOf('Ana Maria Smith-Jones', 'p@example.com')).toBe('AS')
+  expect(initialsOf('Priya', 'p@example.com')).toBe('P')
+  expect(initialsOf(null, 'ana.lee@example.com')).toBe('A')
   expect(initialsOf('  ', 'x@example.com')).toBe('X')
 })
 

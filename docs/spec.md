@@ -33,7 +33,7 @@ Read the area files a change touches, as `AGENTS.md` says.
 | Area | File | Covers |
 | --- | --- | --- |
 | General | `docs/specs/general.md` | Requirements G1 to G9, screen addresses, the frame and top bar, the theme menu, forms, messages and formats |
-| Sign-in and users | `docs/specs/sign-in-and-users.md` | Sign-in and sign-out, who added and changed each record, the user menu, U1 to U13 |
+| Sign-in and users | `docs/specs/sign-in-and-users.md` | Sign-in and sign-out, who added and changed each record, the user menu, U1 to U15 |
 | Search | `docs/specs/search.md` | The search box in the top bar, F1 to F4 |
 | Records | `docs/specs/records.md` | Fields and rules R1 to R6, tables T1 to T5, the record page rule P4, deleting |
 | Organizations | `docs/specs/organizations.md` | Organization page, P1 |
@@ -42,7 +42,7 @@ Read the area files a change touches, as `AGENTS.md` says.
 | Pipeline | `docs/specs/pipeline.md` | The board, L1 to L7 |
 | Activities | `docs/specs/activities.md` | Activities, timelines and follow-ups, A1 to A7 |
 | Dashboard | `docs/specs/dashboard.md` | Dashboard figures and layout, B1 to B10 |
-| Data and API | `docs/specs/data-and-api.md` | Data and commands C1 to C4, data model, API |
+| Data and API | `docs/specs/data-and-api.md` | Data and commands C1 to C5, data model, API |
 | Architecture | `docs/specs/architecture.md` | Structure, settings, folders and libraries |
 | Deployment | `docs/specs/deployment.md` | Hosting on Render, H1 to H6 |
 | Brand and design | `docs/specs/brand.md` | Colors, dark mode, charts, fonts, surfaces and wording |

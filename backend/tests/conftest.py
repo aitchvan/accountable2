@@ -24,10 +24,12 @@ def _skip_waiting_for_the_disk(connection, _record):
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """A unit test must take under a second (docs/specs/testing.md). Only the test itself is timed, not the setup
-    that's shared, so the first test to need the database template isn't blamed for building it."""
+    that's shared, so the first test to need the database template isn't blamed for building it. Measuring coverage slows every test several times over, so that run isn't timed:
+    scripts/test.mjs runs the tests again without it, and every test is timed then."""
     outcome = yield
     report = outcome.get_result()
-    if report.when == "call" and report.passed and report.duration >= 1:
+    measuring_coverage = item.config.pluginmanager.hasplugin("_cov")
+    if not measuring_coverage and report.when == "call" and report.passed and report.duration >= 1:
         report.outcome = "failed"
         report.longrepr = f"Took {report.duration:.2f} seconds. Unit tests must each take under one second."
 

@@ -1,16 +1,19 @@
 """Migrations: a new database, a restart, a database made before migrations existed, and the models agreeing."""
 
+from io import StringIO
+
 from alembic.autogenerate import compare_metadata
 from alembic.command import downgrade as run_downgrade
 from alembic.command import upgrade as run_upgrade
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect, text
 
+from backend import config
 from backend.db import migrate
 from backend.db.connection import Database, sqlite_url
 from backend.db.schema import metadata
 
-NEWEST = "0002"
+NEWEST = "0003"
 
 
 def _revision(database: Database) -> str:
@@ -62,6 +65,22 @@ def test_the_models_match_the_migrations(tmp_path):
         differences = compare_metadata(MigrationContext.configure(conn), metadata)
     assert differences == []
     database.close()
+
+
+def test_every_table_on_postgres_is_closed_to_the_data_api(tmp_path, monkeypatch):
+    """C5. Reads the SQL the migrations would run on Postgres, so nothing is connected to."""
+    monkeypatch.setattr(config, "ENV_FILE", tmp_path / "no-such-file")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@localhost/none")
+    settings = migrate._config()
+    settings.output_buffer = StringIO()
+    run_upgrade(settings, "head", sql=True)
+    sql = settings.output_buffer.getvalue()
+    still_open = [
+        table
+        for table in [*metadata.tables, "alembic_version"]
+        if f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" not in sql
+    ]
+    assert still_open == []
 
 
 def test_going_back_and_forward_keeps_existing_rows(database_path):

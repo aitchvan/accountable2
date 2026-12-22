@@ -4,6 +4,8 @@
 
 You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv) and Google Chrome. `npm run dev` also needs the Supabase settings in a `.env` file: copy `.env.example` and fill in `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Nothing is read from the repository itself.
 
+In Supabase's dashboard, under Authentication, turn off "Allow new users to sign up" and "Allow anonymous sign-ins", or Accountable won't start (U14). Add people there instead.
+
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts Accountable and prints the address to open, http://127.0.0.1:5173. The first start downloads packages, so it needs the internet. Press Ctrl+C to stop. |
@@ -51,11 +53,12 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 - A deleted record's id is never given to a new one, so its old address says "not found". This applies to databases created from now on. An older `data/accountable.db` needs replacing: stop Accountable, move that file somewhere safe, then run `npm run dev`.
 - Logging an activity saves the time shown. The time follows the clock until the user types one, and a typed time is always kept.
 - Dropping a card on a full board is quicker. Cards that only changed place number are no longer drawn again.
+- Multi-user, from the review of the branch: a session goes on working after its token is renewed; signing out works without a connection; a new record no longer says it was changed; initials follow U13; the app won't start while strangers can sign up (U14); and a migration closes Supabase's Data API to every table (C5).
 
 ## Still to check
 
-- Multi-user, needs your Supabase account: run the migrations against Supabase, sign in with a real user from the Supabase dashboard, walk every page, search, the menu and sign out, and check that `npm run seed` refuses with its message. Then deploy from `render.yaml` and measure the first request after a sleep against the one-second budget (G7). Render's build assumes it can install uv and Node 24; that hasn't been run on Render yet.
-- Multi-user: the one-second limit on each unit test is checked on the backend only. A single serial run on Windows once measured a database test at 1.17 seconds, so if it fails again, decide whether the limit or the test should change.
+- Multi-user, needs your Supabase account: start the app once so the newest migration runs, then check that Supabase's security advisor no longer lists tables without row-level security. Also run the migrations against Supabase, sign in with a real user from the Supabase dashboard, walk every page, search, the menu and sign out, and check that `npm run seed` refuses with its message. Then deploy from `render.yaml` and measure the first request after a sleep against the one-second budget (G7). Render's build assumes it can install uv and Node 24; that hasn't been run on Render yet.
+- Multi-user: the one-second limit on each unit test is checked on the backend only. It's timed in a run of its own, without coverage, which had pushed tests over the limit on a slow day.
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
 - Run it on a Mac, and start it on Linux with `npm run dev`. The unit tests pass on Linux in CI, and everything else so far was on Windows.
 - Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.

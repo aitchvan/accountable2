@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { reportSessionEnded, setSessionToken } from '../features/auth/tokens'
+import { reportSessionEnded, setTokenSource } from '../features/auth/tokens'
 import { ApiError, request } from './client'
 
 const answer = (status: number, body: unknown = null) =>
@@ -16,16 +16,26 @@ function fetchStub(response: Response) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  setSessionToken(null)
+  setTokenSource(null)
   reportSessionEnded()
 })
 
 describe('the API client', () => {
   it('sends the session token with each request', async () => {
-    setSessionToken('token-1')
+    setTokenSource(async () => 'token-1')
     const seen = fetchStub(answer(200, []))
     await request('GET', '/deals')
     expect(seen[0]?.headers.authorization).toBe('Bearer token-1')
+  })
+
+  it('sends the new token once Supabase has replaced it', async () => {
+    let token = 'token-1'
+    setTokenSource(async () => token)
+    const seen = fetchStub(answer(204))
+    await request('DELETE', '/deals/1')
+    token = 'token-2'
+    await request('DELETE', '/deals/2')
+    expect(seen.map((call) => call.headers.authorization)).toEqual(['Bearer token-1', 'Bearer token-2'])
   })
 
   it('sends no token when nobody is signed in', async () => {
@@ -35,7 +45,7 @@ describe('the API client', () => {
   })
 
   it('ends the session on a 401, and shows the sign-in message', async () => {
-    setSessionToken('token-1')
+    setTokenSource(async () => 'token-1')
     fetchStub(answer(401, { message: 'Sign in to continue.' }))
     const listener = vi.fn()
     const { listenForSessionEnd } = await import('../features/auth/tokens')

@@ -9,9 +9,11 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 - **U3.** There's no sign-up page. People are added in Supabase's dashboard. There's no sign-in with Google, no magic link and no password reset.
 - **U4.** The browser holds only Supabase's publishable key and the person's session. The backend checks the session on every request and takes the person from it. No request names who is acting.
 - **U5.** After signing in, the app opens the address the person asked for.
-- **U6.** Signing out is in the user menu. It returns to the sign-in screen.
+- **U6.** Signing out is in the user menu. It returns to the sign-in screen, and ends the session in this browser even without a connection. The person stays signed in on their other devices.
 - **U7.** When a session has ended, the app shows the sign-in screen. If the session ends while someone is working, their next save fails with a message to sign in again, and what they typed is kept (G3).
 - **U8.** Everyone can do everything. There are no roles or permissions.
+- **U14.** Strangers can't create an account. When the app starts, it asks Supabase whether sign-up and anonymous sign-ins are both turned off. If either is on, or it can't tell, it refuses to start and says what to change.
+- **U15.** Supabase renews a session's token about every hour. Someone working isn't interrupted, and each request uses the current token.
 
 The sign-in screen is one white panel in the middle of the page, with the name "Accountable", an email field, a password field and a sign-in button. It uses the same surfaces and wording as the rest of the app (`docs/specs/brand.md`).
 
@@ -24,4 +26,4 @@ The sign-in screen is one white panel in the middle of the page, with the name "
 
 ## User menu
 
-- **U13.** The user menu is a button showing the person's initials. The initials come from the first letter of the first and last words of the display name, or from the first letter of the email address when there's no name. The menu holds the theme (G9) and signing out (U6).
+- **U13.** The user menu is a button showing the person's initials. The initials come from the first letter of the first and last words of the display name (one letter if it has only one word), or from the first letter of the email address when there's no name. The menu holds the theme (G9) and signing out (U6).

@@ -4,9 +4,11 @@ import { createClient, type Session as SupabaseSession, type User } from '@supab
 export type Session = { token: string; email: string; displayName: string | null }
 
 export interface AuthBackend {
+  /** The session as it is now, renewed first if its token has expired. */
   currentSession(): Promise<Session | null>
   /** Throws SignInFailed with a message for the person, when the email or password isn't accepted. */
   signIn(email: string, password: string): Promise<Session>
+  /** Ends the session in this browser, with or without a connection. */
   signOut(): Promise<void>
   /** Calls the listener when the session ends on its own, such as when it can't be renewed. */
   onSessionEnd(listener: () => void): () => void
@@ -54,7 +56,9 @@ export function supabaseBackend(url: string, key: string): AuthBackend {
       return toSession(data.session) as Session
     },
     async signOut() {
-      await client.auth.signOut()
+      // `local` removes the session from this browser before it calls Supabase. The default waits for Supabase first, and
+      // keeps the session when that fails. An error here only means Supabase couldn't be told: this browser is signed out.
+      await client.auth.signOut({ scope: 'local' })
     },
     onSessionEnd(listener) {
       const { data } = client.auth.onAuthStateChange((event) => {

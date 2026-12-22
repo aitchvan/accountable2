@@ -8,6 +8,7 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 - **C2.** A new database is filled with sample data once. Restarting never adds to it or changes it.
 - **C3.** `npm run seed` replaces all data with sample data. `npm run seed:empty` replaces it with nothing, and it stays empty after a restart. Both work on a local SQLite database, whether or not the app is running, and an open page shows the result after a refresh. Both erase without asking, and both refuse to run against Supabase, with a plain message. Shared data is changed only through the app.
 - **C4.** Sample data has about 25 organizations in at least 6 industries, 60 contacts, 50 deals and 120 activities. It has wins in each of the last 12 months, deals in every stage, 3 to 5 late deals, and follow-ups that are overdue, due today and upcoming. It's dated relative to the day it's loaded. It obeys every rule above, uses invented companies and people, and uses `example.com` addresses.
+- **C5.** Supabase's own Data API can't read or change any table, because its key is in the browser. Every table in Postgres has row-level security on, with no policies, so only the app's own connection can use it. A migration that adds a table turns it on for that table too.
 
 ## Data model
 

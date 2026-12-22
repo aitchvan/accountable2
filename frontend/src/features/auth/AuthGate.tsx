@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { listenForSessionEnd, setSessionToken } from './tokens'
+import { listenForSessionEnd, setTokenSource } from './tokens'
 import { loadAuthBackend, type AuthBackend, type Session } from './session'
 import { AuthContext } from './AuthContext'
 import { SignInScreen } from './SignInScreen'
@@ -24,7 +24,7 @@ export function AuthGate({ children, loadBackend = loadAuthBackend }: Props) {
     let active = true
     let stopListening = () => {}
     const endIfSignedIn = () => {
-      setSessionToken(null)
+      setTokenSource(null)
       setPhase((current) => (current === 'signed-in' ? 'ended' : current))
     }
     listenForSessionEnd(endIfSignedIn)
@@ -34,7 +34,7 @@ export function AuthGate({ children, loadBackend = loadAuthBackend }: Props) {
       stopListening = loaded.onSessionEnd(endIfSignedIn)
       const current = await loaded.currentSession()
       if (!active) return
-      if (current) becomeSignedIn(current)
+      if (current) becomeSignedIn(loaded, current)
       else setPhase('signed-out')
     })
     return () => {
@@ -46,15 +46,15 @@ export function AuthGate({ children, loadBackend = loadAuthBackend }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  function becomeSignedIn(next: Session) {
-    setSessionToken(next.token)
+  function becomeSignedIn(from: AuthBackend, next: Session) {
+    setTokenSource(async () => (await from.currentSession())?.token ?? null)
     setSession(next)
     setPhase('signed-in')
   }
 
   async function signIn(email: string, password: string) {
     if (!backend) throw new Error('The sign-in service is still starting. Try again in a moment.')
-    becomeSignedIn(await backend.signIn(email, password))
+    becomeSignedIn(backend, await backend.signIn(email, password))
     // Whatever was fetched while the session was over is out of date now.
     await queryClient.invalidateQueries()
   }
@@ -62,7 +62,7 @@ export function AuthGate({ children, loadBackend = loadAuthBackend }: Props) {
   async function signOut() {
     // Set first, so the session ending as it's signed out isn't shown as a surprise.
     setPhase('signed-out')
-    setSessionToken(null)
+    setTokenSource(null)
     setSession(null)
     // Nothing from one person's session is kept for the next.
     queryClient.clear()

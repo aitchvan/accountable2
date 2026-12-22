@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 
 from backend import config
 from backend.auth.session import current_user, verifier
+from backend.auth.sign_up import check_sign_up_is_closed
 from backend.db.connection import Database, sqlite_url
 from backend.errors import add_error_handlers
 from backend.routes import activities, contacts, dashboard, deals, organizations, search
@@ -25,6 +26,7 @@ def create_app(database: str | Path | None = None, frontend: Path | None = FRONT
         url = config.check_for_app()
     else:
         url = sqlite_url(database) if isinstance(database, Path) else database
+    check_sign_up_is_closed()
     app.state.db = Database(url)
     app.state.verify = verifier()
     set_up_if_new(app.state.db)

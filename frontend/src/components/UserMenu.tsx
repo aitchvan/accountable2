@@ -4,14 +4,11 @@ import { useState } from 'react'
 import { useAuth } from '../features/auth/AuthContext'
 import { CHOICES, storedChoice, changeMode, type ModeChoice } from '../lib/mode'
 
-/** Two letters for the button: the first letters of the name, or of the email when there is no name. */
+/** The first letters of the name's first and last words, or of the email when there is no name (U13). */
 export function initialsOf(displayName: string | null, email: string): string {
-  const source = displayName?.trim() || (email.split('@')[0] ?? '')
-  const parts = source.split(/[\s._-]+/).filter(Boolean)
-  const first = parts[0] ?? ''
-  const last = parts.length > 1 ? (parts[parts.length - 1] ?? '') : ''
-  const letters = last ? first.charAt(0) + last.charAt(0) : source.slice(0, 2)
-  return letters.toUpperCase()
+  const words = (displayName ?? '').split(/\s+/).filter(Boolean)
+  const shown = words.length > 1 ? [words[0], words[words.length - 1]] : [words[0] ?? email]
+  return shown.map((word) => word?.charAt(0).toUpperCase()).join('')
 }
 
 /** Who is signed in, the theme choice, and sign out (U1 to U4). */

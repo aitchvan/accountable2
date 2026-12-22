@@ -1,6 +1,7 @@
 """Who added and who last changed each record (U9 to U12), as the API shows it and the database keeps it."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from itertools import count
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,6 +14,7 @@ from backend.main import create_app
 from backend.services.users import Person
 
 ANA = Person("user-ana", "ana@example.com", "Ana Lee")
+NOW = datetime(2026, 12, 21, 14, 0, tzinfo=UTC)
 BEN = Person("user-ben", "ben@example.com", None)
 
 
@@ -38,6 +40,22 @@ def test_adding_a_record_names_the_person_for_both_fields(api, db, make):
     assert org["updated_at"] == org["created_at"]
     stored = _stored(db, organizations, org["id"])
     assert (stored["created_by"], stored["updated_by"]) == (TEST_PERSON.id, TEST_PERSON.id)
+
+
+def test_a_new_record_is_unchanged_even_as_the_clock_runs(db, make, monkeypatch):
+    # The other tests fix the clock, which hides two readings of it. This one moves on at every reading.
+    ticks = count()
+    monkeypatch.setattr(clock, "now", lambda: NOW + timedelta(microseconds=next(ticks)))
+    contact = make.contact()
+    added = {
+        organizations: make.organization(),
+        contacts: contact,
+        deals: make.deal(),
+        activities: make.activity(contact_id=contact["id"]),
+    }
+    for table, record in added.items():
+        stored = _stored(db, table, record["id"])
+        assert stored["updated_at"] == stored["created_at"], table.name
 
 
 def test_an_edit_changes_only_the_last_changer(api, db, make, as_person):

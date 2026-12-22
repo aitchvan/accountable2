@@ -24,11 +24,15 @@ export function fakeBackend(start: Session | null = null) {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
+    /** As if Supabase had replaced the token, as it does about hourly. */
+    renewToken(token: string) {
+      if (current) current = { ...current, token }
+    },
     /** As if Supabase had ended the session on its own. */
     endSession() {
       current = null
       for (const listener of listeners) listener()
     },
   }
-  return backend satisfies AuthBackend & { endSession: () => void }
+  return backend satisfies AuthBackend & { endSession: () => void; renewToken: (token: string) => void }
 }

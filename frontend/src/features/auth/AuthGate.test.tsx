@@ -5,7 +5,7 @@ import { renderApp } from '../../test/app'
 import { AuthGate } from './AuthGate'
 import { useAuth } from './AuthContext'
 import { fakeBackend, PERSON } from './testBackend'
-import { reportSessionEnded, sessionToken, setSessionToken } from './tokens'
+import { reportSessionEnded, sessionToken, setTokenSource } from './tokens'
 
 function Page() {
   const { session, signOut } = useAuth()
@@ -43,12 +43,26 @@ describe('AuthGate', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByText('Signed in as ana@example.com')).toBeInTheDocument()
     expect(screen.getByTestId('address')).toHaveTextContent('/deals/3')
-    expect(sessionToken()).toBe(PERSON.token)
+    expect(await sessionToken()).toBe(PERSON.token)
   })
 
   it('goes straight to the app when a session already exists', async () => {
     renderApp(gate(fakeBackend(PERSON)))
     expect(await screen.findByText('Signed in as ana@example.com')).toBeInTheDocument()
+  })
+
+  it.each(['already signed in', 'just signed in'])('uses the renewed token when %s', async (start) => {
+    const backend = fakeBackend(start === 'already signed in' ? PERSON : null)
+    const { user } = renderApp(gate(backend))
+    if (start === 'just signed in') {
+      await user.type(await screen.findByLabelText('Email'), PERSON.email)
+      await user.type(screen.getByLabelText('Password'), 'right-password')
+      await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    }
+    await screen.findByText('Signed in as ana@example.com')
+    backend.renewToken('token-2')
+    expect(await sessionToken()).toBe('token-2')
+    expect(screen.queryByText(/Your session has ended/)).not.toBeInTheDocument()
   })
 
   it('keeps what was typed when the session ends, and offers to sign in over it', async () => {
@@ -58,7 +72,7 @@ describe('AuthGate', () => {
     reportSessionEnded()
     expect(await screen.findByText(/Your session has ended/)).toBeInTheDocument()
     expect(screen.getByLabelText('Note')).toHaveValue('Half a note')
-    expect(sessionToken()).toBeNull()
+    expect(await sessionToken()).toBeNull()
   })
 
   it('shows the sign-in screen when Supabase ends the session on its own', async () => {
@@ -86,7 +100,7 @@ describe('AuthGate', () => {
     expect(await screen.findByRole('heading', { name: 'Accountable' })).toBeInTheDocument()
     expect(screen.queryByText(/Signed in as/)).not.toBeInTheDocument()
     expect(backend.signOut).toHaveBeenCalled()
-    expect(sessionToken()).toBeNull()
+    expect(await sessionToken()).toBeNull()
   })
 
   it('a session that ends after sign-out is not shown as a surprise', async () => {
@@ -95,6 +109,6 @@ describe('AuthGate', () => {
     await user.click(await screen.findByRole('button', { name: 'Sign out' }))
     backend.endSession()
     await waitFor(() => expect(screen.queryByText(/Your session has ended/)).not.toBeInTheDocument())
-    setSessionToken(null)
+    setTokenSource(null)
   })
 })

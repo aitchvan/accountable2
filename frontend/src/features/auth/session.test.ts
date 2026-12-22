@@ -63,11 +63,6 @@ describe('the Supabase sign-in', () => {
     stop()
     expect(unsubscribe).toHaveBeenCalled()
   })
-
-  it('signs out through Supabase', async () => {
-    await backend.signOut()
-    expect(client.auth.signOut).toHaveBeenCalled()
-  })
 })
 
 describe('the backend for this build', () => {

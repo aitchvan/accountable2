@@ -55,7 +55,8 @@ def add(conn: Connection, table: Table, values: dict) -> int:
 def add_record(conn: Connection, table: Table, values: dict, person_id: str) -> int:
     """Adds an organization, contact, deal or activity. The person who added it is also its last changer, at the same moment."""
     now = clock.now()
-    return add(conn, table, {"created_by": person_id, "updated_by": person_id, "updated_at": now} | values)
+    attribution = {"created_at": now, "created_by": person_id, "updated_at": now, "updated_by": person_id}
+    return add(conn, table, attribution | values)
 
 
 def change(conn: Connection, table: Table, record_id: int, values: dict, person_id: str) -> None:
