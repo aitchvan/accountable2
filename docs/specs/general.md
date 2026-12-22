@@ -11,8 +11,8 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 - **G5.** Everything can be done with a keyboard, focus is always visible, and text and controls meet WCAG AA contrast. Color is never the only sign of a status. Motion is cut out for people who ask their computer for less of it.
 - **G6.** The app supports current Google Chrome at 1280 pixels wide and up, in light mode and dark mode.
 - **G7.** With 500 of each kind of record, every screen is usable within 1 second, and searching, sorting and dragging show no visible delay on an ordinary laptop. Handling more than that isn't a goal.
-- **G8.** After the first start, the app loads nothing from the internet. Fonts and icons come with it.
-- **G9.** A toggle on every page switches the whole app between light mode and dark mode, including charts, dialogs and messages. The app starts in light mode, whatever the computer's own setting. It remembers the choice in the browser, so a refresh, a restart or a seed command doesn't change it, and a page opens in the chosen mode without showing the other first.
+- **G8.** The app loads nothing from the internet except Supabase, which it uses for sign-in and for its data. Fonts and icons come with it.
+- **G9.** A menu under the person's initials, on every page, holds the theme: Light, Dark or System. The chosen theme switches the whole app, including charts, dialogs and messages. Light is the start, whatever the computer's own setting. System follows the device's setting and changes with it while the app is open. The choice is remembered in the browser, so a refresh, a restart or a seed command doesn't change it, and a page opens in the chosen theme without showing the other first.
 
 ## Screens
 
@@ -24,9 +24,9 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 | `/deals`, `/deals/:id` | Table, record page |
 | `/pipeline` | Board |
 
-A table's address also holds its `search`, `sort`, `order` and `status`.
+A table's address also holds its `search`, `sort`, `order` and `status`. Signed out, every address shows the sign-in screen (U1).
 
-- **Frame:** a fixed sidebar with the five sections and, at the bottom, the dark mode toggle, which has an icon and a label naming the mode it switches to, and is always in view. Beside it is a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. A "Skip to content" link appears for keyboard users.
+- **Frame:** a top bar across the page holds the search box (F1) and, at its right end, the user menu under the person's initials (U13). Below it is a fixed sidebar with the five sections, and beside it a header with the page title and its main action. On the Dashboard and the Pipeline, that's adding a deal. The top bar has no line under it. A "Skip to content" link appears for keyboard users.
 
 - **Forms:** adding and editing use a panel that slides in from the right, so the user keeps their place. Closing it with unsaved changes asks first. Organization and contact pickers can be searched, and people at the deal's organization come first. A date that's only partly typed is caught.
 - **Messages:** a short message confirms each save or delete, then goes after a few seconds. Errors stay until dismissed. The board shows a card's move without a message.

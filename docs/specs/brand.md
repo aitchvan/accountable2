@@ -80,7 +80,7 @@ A lighter shade takes the place of each darker shade, and each tint is dark:
 | JetBrains Mono | Figures: headline numbers, money, percentages, dates in tables, chart axes |
 | Instrument Serif | A tagline or quote only, such as the welcome line on the empty dashboard |
 
-- The three fonts come from their Fontsource packages, not from Google's servers, so they work offline (G8).
+- The three fonts come from their Fontsource packages, not from Google's servers, so they come with the app (G8).
 - Main sizes: 14 pixels for body and tables, 12 at the smallest, 16 for panel headings, 24 for page titles and 32 for headline figures. Figures on the board and the open pipeline are between 15 and 22.
 - A number inside a sentence stays in Instrument Sans.
 
@@ -91,6 +91,8 @@ A lighter shade takes the place of each darker shade, and each tint is dark:
 - Buttons and inputs have 8-pixel corners. Inputs do have an outline, `#6B8791`, so they can be seen on white and on black.
 - Spacing is mostly in steps of 4 pixels: 24 between panels and 20 inside them, with 12 inside pipeline cards.
 - The sidebar is the same color as panels, and the current section has ink text on a Sea Green tint.
+- The top bar sits on the page background, with no border or line under it. Its search box is an input like any other. The user menu's initials are on a Sea Green tint, with the darker shade for the text in light mode, and the tint and lighter shade in dark mode.
+- The sign-in screen is one white panel in the middle of the page, black in dark mode, with the same corners and shadow as any panel.
 
 **Logo**
 
@@ -101,6 +103,7 @@ The brand has no logo, so the name "Accountable" is set in Instrument Sans, semi
 - Use plain business English with short labels, no jargon and no exclamation marks: "Add deal", "Deal saved", "No deals yet".
 - Say what happened and what to do next: "Couldn't save the deal. Check that Accountable is still running, then try again."
 - Money always shows its currency, including in charts and short forms: `$12,500`, `$1.2M`.
+- Sign-in and search use the same voice: "Sign in", "Sign out", "Couldn't sign in. Check the email and password, then try again.", "Your session has ended. Sign in again to save this.", "No matches for "Northwind". Try part of the name."
 
 **Design tokens**
 

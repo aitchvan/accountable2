@@ -15,6 +15,8 @@ Names are required and can't be blank. Everything else is optional unless stated
 
 A lead is a contact with the Lead status, so there's no separate list of leads.
 
+Every organization, contact, deal and activity also shows who added it and who last changed it (U9 to U12).
+
 - **R1.** An email must look like an email address. A website may be typed without `https://`, and only `http` and `https` links can be opened.
 - **R2.** A deal's value is from zero to $1,000,000,000, with up to two decimals. Probability is a whole number from 0 to 100.
 - **R3.** An activity's type and time are required, and its time can't be in the future. "Done" only applies when there's a follow-up date.
