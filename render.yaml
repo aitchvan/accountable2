@@ -1,0 +1,27 @@
+# The Render service for Accountable (H1). It holds no values: the settings marked `sync: false` are entered in Render
+# (H3), and the free plan is the default.
+services:
+  - type: web
+    name: accountable
+    runtime: node
+    plan: free
+    # Installs uv, then the Python packages and the Node packages, and builds the frontend into frontend/dist.
+    buildCommand: >-
+      curl -LsSf https://astral.sh/uv/install.sh | sh &&
+      export PATH="$HOME/.local/bin:$PATH" &&
+      uv sync --frozen --no-dev &&
+      npm ci &&
+      npm run build
+    # One process serves the built app and the API. Render sets PORT, and the app listens on every address (see config.serve_address).
+    startCommand: .venv/bin/python -m backend.main
+    # Migrations run before the app answers (H2), and this path needs no session (H4).
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

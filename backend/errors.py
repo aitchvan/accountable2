@@ -10,6 +10,22 @@ class NotFound(Exception):
         super().__init__(f"This {record} doesn't exist. It may have been deleted.")
 
 
+class NotSignedIn(Exception):
+    """The request has no valid session. The app shows the sign-in screen (U1, U7)."""
+
+    def __init__(self):
+        super().__init__("Sign in to continue.")
+
+
+class SignInUnavailable(Exception):
+    """Supabase couldn't be reached to check the session, so nothing can be done yet."""
+
+    def __init__(self):
+        super().__init__(
+            "Accountable can't check your sign-in right now. Check your internet connection, then try again."
+        )
+
+
 class Invalid(Exception):
     """Input that breaks a rule, with a message for the field it's about."""
 
@@ -49,6 +65,14 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     def not_found(_request: Request, error: NotFound):
         return JSONResponse({"message": str(error)}, status_code=404)
+
+    @app.exception_handler(NotSignedIn)
+    def not_signed_in(_request: Request, error: NotSignedIn):
+        return JSONResponse({"message": str(error)}, status_code=401)
+
+    @app.exception_handler(SignInUnavailable)
+    def sign_in_unavailable(_request: Request, error: SignInUnavailable):
+        return JSONResponse({"message": str(error)}, status_code=503)
 
     @app.exception_handler(Invalid)
     def invalid(_request: Request, error: Invalid):

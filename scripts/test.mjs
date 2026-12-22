@@ -5,6 +5,11 @@ import { bin, finish, root, run } from './run.mjs'
 
 const node = process.execPath
 const frontend = path.join(root, 'frontend')
+
+// A developer's settings must not reach the tests. They use their own databases and never Supabase (U1, testing).
+for (const name of ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'ACCOUNTABLE_TEST_AUTH']) {
+  delete process.env[name]
+}
 const playwright = [bin('@playwright', 'test', 'cli.js'), 'test']
 const quick = process.argv.includes('--quick')
 
@@ -19,6 +24,7 @@ const results = await Promise.all([
   run('Frontend', node, [bin('vitest', 'vitest.mjs'), 'run', '--coverage'], { cwd: frontend }),
   // The frontend's own TypeScript. The one at the root is older, and only there for ESLint.
   run('Types', node, [path.join(frontend, 'node_modules', 'typescript', 'bin', 'tsc'), '--noEmit'], { cwd: frontend }),
+  run('Settings', node, ['--test', path.join(root, 'scripts', 'settings.test.mjs')]),
 ])
 if (!quick) {
   results.push(await browserTests('End to end', 'app'))

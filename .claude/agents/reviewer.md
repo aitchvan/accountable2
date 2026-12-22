@@ -23,6 +23,7 @@ If the branch name wasn't given, use `git branch --show-current`.
 - Make a separate pass for each of the five passes in `docs/REVIEW.md`: bugs, security, matches spec and plan, described in spec, meets STANDARDS. Look hardest at failed saves, quick repeated moves on the pipeline, dates at month and year ends, and rules that the frontend and backend both apply.
 - If the spec, the plan and the intent disagree with each other, report that. Don't pick one.
 - Check whether the change adds or changes a business rule without a test that would fail if the rule broke. Look for the tests with Grep and Glob. Don't run them.
+- Check the sign-in boundary (U1, U4, H1, H3): every API route except `/api/health` refuses without a session, the test sign-in never reaches a production build or a live database, no secret is committed, and no request names who is acting.
 
 ## Commands you may run
 

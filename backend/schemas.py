@@ -183,6 +183,9 @@ class OrganizationOut(BaseModel):
     contact_count: int
     open_deal_count: int
     open_value_cents: int
+    added_by: str | None = None
+    changed_by: str | None = None
+    updated_at: UtcMoment | None = None
 
 
 class ContactOut(BaseModel):
@@ -195,6 +198,9 @@ class ContactOut(BaseModel):
     status: Status
     organization_id: int | None
     organization_name: str | None
+    added_by: str | None = None
+    changed_by: str | None = None
+    updated_at: UtcMoment | None = None
 
 
 class DealOut(BaseModel):
@@ -214,6 +220,9 @@ class DealOut(BaseModel):
     organization_name: str | None
     contact_id: int | None
     contact_name: str | None
+    added_by: str | None = None
+    changed_by: str | None = None
+    updated_at: UtcMoment | None = None
 
 
 class OrganizationDetail(OrganizationOut):
@@ -252,6 +261,9 @@ class TimelineEntry(BaseModel):
     done: bool = False
     # 0 for a follow-up that's due today, still to come or done.
     days_overdue: int = 0
+    # Activities: who logged them (U9), and who last changed them.
+    added_by: str | None = None
+    changed_by: str | None = None
     # Stage changes
     from_stage: Stage | None = None
     to_stage: Stage | None = None

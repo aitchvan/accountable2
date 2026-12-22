@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useDeleteActivity, useTimeline } from '../../api/queries'
 import type { ActivityEntry, TimelineEntry } from '../../api/types'
 import { Button, TextLink } from '../../components/Button'
+import { SAMPLE_DATA } from '../../components/AddedBy'
 import { say, sayError } from '../../components/Messages'
 import { Panel } from '../../components/RecordPage'
 import { Confirm } from '../../components/SidePanelForm'
@@ -61,6 +62,7 @@ export function TimelineList({ entries, showDeals, onEdit, onDelete }: TimelineL
             <p className="text-small text-ink-soft">
               {entry.kind === 'activity' && entry.description && `${entry.type}, `}
               {formatFullMoment(entry.at)}
+              {entry.kind === 'activity' && <> · Logged by {entry.added_by ?? SAMPLE_DATA}</>}
               {showDeals && entry.deal && (
                 <>
                   {' on '}

@@ -15,7 +15,10 @@
     "check:quick": "node scripts/check.mjs --quick",
     "format": "prettier --write . && uv run ruff format",
     "seed": "uv run python -m backend.seed",
-    "seed:empty": "uv run python -m backend.seed --empty"
+    "seed:empty": "uv run python -m backend.seed --empty",
+    "build": "npm run build --workspace frontend",
+    "start": "uv run --frozen python -m backend.main",
+    "serve": "npm run build && npm run start"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

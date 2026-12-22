@@ -2,7 +2,7 @@
 
 ## Running Accountable
 
-You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv) and Google Chrome.
+You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/uv) and Google Chrome. `npm run dev` also needs the Supabase settings in a `.env` file: copy `.env.example` and fill in `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Nothing is read from the repository itself.
 
 | Command | What it does |
 | --- | --- |
@@ -14,7 +14,7 @@ You need [Node.js](https://nodejs.org) 24 or later, [uv](https://docs.astral.sh/
 | `npm run seed` | **Erases everything**, then loads the sample data |
 | `npm run seed:empty` | **Erases everything**, and leaves Accountable empty |
 
-Both seed commands erase without asking, and there's no undo. They work whether or not Accountable is running; refresh the page afterwards. The data is in `data/accountable.db`, so copy that file first to keep a backup.
+Both seed commands erase without asking, and there's no undo. They only change a local SQLite file, so they refuse a live database with a plain message and change nothing. To seed a local file, set `DATABASE_URL=sqlite:///data/accountable.db` for that one command. They work whether or not Accountable is running; refresh the page afterwards. Copy the file first to keep a backup.
 
 The sample data is dated relative to the day it's loaded. Run `npm run seed` shortly before a demo.
 
@@ -37,11 +37,13 @@ The first change, the MVP, is built. The design is mockup B, Current (`docs/mock
 - **Checks:** done. `npm run check` runs them all, and `npm test` now needs at least 80% unit test coverage.
 - **Hooks:** done. A pre-commit hook formats and checks what's staged. In Claude Code, one hook runs `npm run check:quick` at the end of each turn, and another blocks edits to `.env`.
 - **CI:** done. `.github/workflows/ci.yml` runs gitleaks and then `npm run check:quick` on every push to any branch. It leaves out the end-to-end and speed tests, which `npm run check` runs on your computer.
-- **Dark mode:** done. A toggle at the bottom of the sidebar switches the whole app, and the browser remembers the choice. The accessibility checks run in both modes. See `docs/changes/dark-mode/`.
+- **Dark mode:** done. The account menu chooses Light, Dark or System, and the browser remembers the choice. The accessibility checks run in both modes. See `docs/changes/dark-mode/`.
 - **Improving the harness:** done. `docs/IMPROVE.md` says what to go over before each merge. Each change's review findings are kept in its folder as `review.md`, so that a mistake made twice can be spotted.
 - **Project subagents:** done. `reviewer` reviews a branch against `docs/REVIEW.md` and changes nothing. `ui-check` checks the running app in the browser against the brand skill and `docs/spec.md`, and saves screenshots to `.playwright-mcp/`. Both are in `.claude/agents/` and run on Sonnet.
 
 The dashboard and pipeline have been compared with mockup B pixel by pixel at 1280 and 1920 wide, with the sample data loaded on 21 Dec 2026, and under 1% differs.
+
+- **Multi-user change:** built, pending the checks below. Sign-in through Supabase on every page, who added and who last changed each record, search in the top bar, the account menu with the theme and sign-out, and the Render setup (`render.yaml`, and `npm run serve` to run the built app the way Render does). The database now uses Alembic migrations, which run at every start. See `docs/changes/multi-user/`. Its checks pass on SQLite: the unit tests, the end-to-end tests and the accessibility checks in both modes.
 
 ## Fixed after review
 
@@ -52,6 +54,8 @@ The dashboard and pipeline have been compared with mockup B pixel by pixel at 12
 
 ## Still to check
 
+- Multi-user, needs your Supabase account: run the migrations against Supabase, sign in with a real user from the Supabase dashboard, walk every page, search, the menu and sign out, and check that `npm run seed` refuses with its message. Then deploy from `render.yaml` and measure the first request after a sleep against the one-second budget (G7). Render's build assumes it can install uv and Node 24; that hasn't been run on Render yet.
+- Multi-user: the one-second limit on each unit test is checked on the backend only. A single serial run on Windows once measured a database test at 1.17 seconds, so if it fails again, decide whether the limit or the test should change.
 - Start a fresh copy, disconnect from the internet and use it. So far this has only been tried with downloads blocked.
 - Run it on a Mac, and start it on Linux with `npm run dev`. The unit tests pass on Linux in CI, and everything else so far was on Windows.
 - Ask someone new for a first impression, and watch a new user add a contact, a deal and a follow-up without help.

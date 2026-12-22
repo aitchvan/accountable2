@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { Outlet, createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { createQueryClient } from './api/queries'
+import { AuthGate } from './features/auth/AuthGate'
 import { Frame } from './components/Frame'
 import { Messages } from './components/Messages'
 import { NotFound } from './components/NotFound'
@@ -45,7 +46,9 @@ const client = createQueryClient()
 
 export const App = () => (
   <QueryClientProvider client={client}>
-    <RouterProvider router={router} />
+    <AuthGate>
+      <RouterProvider router={router} />
+    </AuthGate>
     <Messages />
   </QueryClientProvider>
 )

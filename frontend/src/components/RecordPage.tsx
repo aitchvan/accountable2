@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router'
 import { isMissing } from '../api/client'
 import { useRecord } from '../api/queries'
 import type { DetailOf, RecordKind } from '../api/types'
+import { AddedBy } from './AddedBy'
 import { Button } from './Button'
 import { Page } from './Frame'
 import { NotFound } from './NotFound'
@@ -71,7 +72,14 @@ function Loaded<K extends RecordKind>({
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] items-start gap-6">
-        <div className="grid gap-6">{details(record)}</div>
+        <div className="grid gap-6">
+          {details(record)}
+          <Panel title="History">
+            <Details>
+              <AddedBy record={record} />
+            </Details>
+          </Panel>
+        </div>
         <div className="grid gap-6">{children(record)}</div>
       </div>
     </Page>

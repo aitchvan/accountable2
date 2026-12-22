@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from backend.routes.common import Db, PathId
+from backend.routes.common import CurrentUser, Db, PathId
 from backend.schemas import DeleteImpact, OrganizationDetail, OrganizationInput, OrganizationOut, OrganizationPatch
 from backend.services import records
 
@@ -14,10 +14,10 @@ def list_all(db: Db) -> list[OrganizationOut]:
 
 
 @router.post("", status_code=201)
-def create(db: Db, body: OrganizationInput) -> OrganizationDetail:
+def create(db: Db, user: CurrentUser, body: OrganizationInput) -> OrganizationDetail:
     with db.write() as conn:
         return OrganizationDetail.model_validate(
-            records.get_organization(conn, records.create_organization(conn, body.values()))
+            records.get_organization(conn, records.create_organization(conn, body.values(), user))
         )
 
 
@@ -28,9 +28,9 @@ def get(db: Db, record_id: PathId) -> OrganizationDetail:
 
 
 @router.patch("/{record_id}")
-def update(db: Db, record_id: PathId, body: OrganizationPatch) -> OrganizationDetail:
+def update(db: Db, user: CurrentUser, record_id: PathId, body: OrganizationPatch) -> OrganizationDetail:
     with db.write() as conn:
-        records.update_organization(conn, record_id, body.values())
+        records.update_organization(conn, record_id, body.values(), user)
         return OrganizationDetail.model_validate(records.get_organization(conn, record_id))
 
 

@@ -1,7 +1,9 @@
 import { LayoutDashboard, Users, createLucideIcon } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
-import { ModeToggle } from './ModeToggle'
+import { SearchBox } from '../features/search/SearchBox'
+import { UserMenu } from './UserMenu'
+import { followSystem } from '../lib/mode'
 
 // Lucide's icons for these look different from the ones in the design.
 const Building = createLucideIcon('building', [
@@ -29,6 +31,7 @@ const SECTIONS = [
 ]
 
 export function Frame() {
+  useEffect(() => followSystem(), [])
   return (
     <div className="grid min-h-screen grid-cols-[200px_minmax(0,1fr)]">
       <a
@@ -57,12 +60,19 @@ export function Frame() {
               </NavLink>
             ))}
           </nav>
-          <ModeToggle />
         </div>
       </aside>
-      <main id="content" tabIndex={-1} className="min-w-0 outline-none">
-        <Outlet />
-      </main>
+      <div className="min-w-0">
+        <header className="flex h-14 items-center gap-6 px-6">
+          <div className="flex-1">
+            <SearchBox />
+          </div>
+          <UserMenu />
+        </header>
+        <main id="content" tabIndex={-1} className="min-w-0 outline-none">
+          <Outlet />
+        </main>
+      </div>
       <ScrollRestoration />
     </div>
   )

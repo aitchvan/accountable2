@@ -5,11 +5,35 @@ from collections.abc import Iterable
 from sqlalchemy import Connection, Table, bindparam, func, insert, select, update
 
 from backend import clock
-from backend.db.schema import OPEN_STAGES, activities, app_meta, contacts, deals, organizations, stage_changes
+from backend.db.schema import (
+    OPEN_STAGES,
+    activities,
+    app_meta,
+    contacts,
+    deals,
+    organizations,
+    stage_changes,
+    users,
+)
+
+# Who added and who last changed a record, joined in as names (U10).
+_ADDED_BY = users.alias("added_by")
+_CHANGED_BY = users.alias("changed_by")
 
 
 def _rows(conn: Connection, query) -> list[dict]:
     return [dict(row) for row in conn.execute(query).mappings()]
+
+
+def _with_people(query, record):
+    """Adds the names of the people who added and last changed `record`. The name is the display name, or the email."""
+    added = func.coalesce(_ADDED_BY.c.display_name, _ADDED_BY.c.email).label("added_by")
+    changed = func.coalesce(_CHANGED_BY.c.display_name, _CHANGED_BY.c.email).label("changed_by")
+    return (
+        query.add_columns(added, changed)
+        .outerjoin(_ADDED_BY, _ADDED_BY.c.id == record.c.created_by)
+        .outerjoin(_CHANGED_BY, _CHANGED_BY.c.id == record.c.updated_by)
+    )
 
 
 # Any table
@@ -28,9 +52,21 @@ def add(conn: Connection, table: Table, values: dict) -> int:
     return conn.execute(insert(table).values(**row).returning(table.c.id)).scalar_one()
 
 
-def change(conn: Connection, table: Table, record_id: int, values: dict) -> None:
+def add_record(conn: Connection, table: Table, values: dict, person_id: str) -> int:
+    """Adds an organization, contact, deal or activity. The person who added it is also its last changer, at the same moment."""
+    now = clock.now()
+    return add(conn, table, {"created_by": person_id, "updated_by": person_id, "updated_at": now} | values)
+
+
+def change(conn: Connection, table: Table, record_id: int, values: dict, person_id: str) -> None:
     if values:
         conn.execute(update(table).where(table.c.id == record_id).values(**values))
+        mark_changed(conn, table, record_id, person_id)
+
+
+def mark_changed(conn: Connection, table: Table, record_id: int, person_id: str) -> None:
+    """Records who changed a record, and when (U11). Used for a card moved on the board, as well as for edits."""
+    conn.execute(update(table).where(table.c.id == record_id).values(updated_by=person_id, updated_at=clock.now()))
 
 
 def remove(conn: Connection, table: Table, record_id: int) -> None:
@@ -74,9 +110,8 @@ def organization_rows(conn: Connection, *conditions) -> list[dict]:
         )
         .outerjoin(people, people.c.organization_id == organizations.c.id)
         .outerjoin(open_deals, open_deals.c.organization_id == organizations.c.id)
-        .where(*conditions)
-        .order_by(organizations.c.name, organizations.c.id)
     )
+    query = _with_people(query, organizations).where(*conditions).order_by(organizations.c.name, organizations.c.id)
     return _rows(conn, query)
 
 
@@ -84,12 +119,10 @@ def organization_rows(conn: Connection, *conditions) -> list[dict]:
 
 
 def contact_rows(conn: Connection, *conditions) -> list[dict]:
-    query = (
-        select(contacts, organizations.c.name.label("organization_name"))
-        .outerjoin(organizations, organizations.c.id == contacts.c.organization_id)
-        .where(*conditions)
-        .order_by(contacts.c.name, contacts.c.id)
+    query = select(contacts, organizations.c.name.label("organization_name")).outerjoin(
+        organizations, organizations.c.id == contacts.c.organization_id
     )
+    query = _with_people(query, contacts).where(*conditions).order_by(contacts.c.name, contacts.c.id)
     return _rows(conn, query)
 
 
@@ -101,9 +134,8 @@ def deal_rows(conn: Connection, *conditions) -> list[dict]:
         select(deals, organizations.c.name.label("organization_name"), contacts.c.name.label("contact_name"))
         .outerjoin(organizations, organizations.c.id == deals.c.organization_id)
         .outerjoin(contacts, contacts.c.id == deals.c.contact_id)
-        .where(*conditions)
-        .order_by(deals.c.position, deals.c.id)
     )
+    query = _with_people(query, deals).where(*conditions).order_by(deals.c.position, deals.c.id)
     return _rows(conn, query)
 
 
@@ -128,6 +160,9 @@ def activity_rows(conn: Connection, *conditions, limit: int | None = None) -> li
         select(activities, contacts.c.name.label("contact_name"), deals.c.name.label("deal_name"))
         .outerjoin(contacts, contacts.c.id == activities.c.contact_id)
         .outerjoin(deals, deals.c.id == activities.c.deal_id)
+    )
+    query = (
+        _with_people(query, activities)
         .where(*conditions)
         .order_by(activities.c.occurred_at.desc(), activities.c.created_at.desc(), activities.c.id.desc())
         .limit(limit)

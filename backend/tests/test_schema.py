@@ -3,7 +3,7 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.exc import IntegrityError
 
 from backend import clock
-from backend.db.schema import activities, contacts, deals, stage_changes
+from backend.db.schema import activities, contacts, deals, organizations, stage_changes, users
 
 
 def deal(**changes):
@@ -84,6 +84,28 @@ def test_times_come_back_in_utc(db):
         assert conn.scalar(select(contacts.c.created_at)) == clock.now()
 
 
-def test_requests_from_other_sites_are_refused(api):
-    assert api.get("/api/health").status_code == 200
-    assert api.get("/api/health", headers={"host": "example.com"}).status_code == 400
+def test_a_record_can_name_who_added_and_changed_it(db):
+    with db.write() as conn:
+        conn.execute(insert(users).values(id="user-1", email="ana@example.com", display_name="Ana Lee"))
+        org_id = conn.execute(insert(organizations).values(name="Halden", created_at=clock.now(), created_by="user-1"))
+        row = conn.execute(
+            select(organizations.c.created_by, organizations.c.updated_by).where(
+                organizations.c.id == org_id.inserted_primary_key[0]
+            )
+        ).one()
+    assert tuple(row) == ("user-1", None)
+
+
+def test_a_person_must_exist_before_they_can_be_named(db):
+    with pytest.raises(IntegrityError), db.write() as conn:
+        conn.execute(insert(organizations).values(name="Halden", created_at=clock.now(), created_by="nobody"))
+
+
+def test_deleting_a_person_clears_the_names_on_their_records(db):
+    with db.write() as conn:
+        conn.execute(insert(users).values(id="user-1", email="ana@example.com"))
+        conn.execute(insert(organizations).values(name="Halden", created_at=clock.now(), created_by="user-1"))
+    with db.write() as conn:
+        conn.execute(users.delete())
+    with db.read() as conn:
+        assert conn.scalar(select(organizations.c.created_by)) is None

@@ -9,6 +9,7 @@ from backend import clock
 from backend.db import queries
 from backend.db.schema import CLOSED_STAGES, contacts, deals, organizations, stage_changes
 from backend.errors import Invalid, NotFound
+from backend.services.users import Person
 
 USUAL_PROBABILITY = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 
@@ -17,42 +18,42 @@ def is_closed(stage: str) -> bool:
     return stage in CLOSED_STAGES
 
 
-def create_deal(conn: Connection, typed: dict) -> int:
+def create_deal(conn: Connection, typed: dict, person: Person) -> int:
     _check_links(conn, typed)
     stage = typed.get("stage", "New")
     deal = {"value_cents": 0, "close_date": None} | typed | _enter_stage(stage, typed)
     _check_close_date(deal)
     column = queries.column_order(conn, stage)
-    deal_id = queries.add(conn, deals, deal | {"position": 0})
+    deal_id = queries.add_record(conn, deals, deal | {"position": 0}, person.id)
     queries.set_column_order(conn, [deal_id, *column])
     if stage == "Won":
-        _win(conn, deal.get("contact_id"))
+        _win(conn, deal.get("contact_id"), person)
     return deal_id
 
 
-def update_deal(conn: Connection, deal_id: int, typed: dict) -> None:
+def update_deal(conn: Connection, deal_id: int, typed: dict, person: Person) -> None:
     old = _get_deal(conn, deal_id)
     _check_links(conn, typed)
     stage = typed.get("stage", old["stage"])
     if stage != old["stage"]:
         # L6: a deal whose stage changes away from the board goes to the top of its new column.
         top = next(iter(queries.column_order(conn, stage)), None)
-        _change_stage(conn, old, stage, typed, before_id=top)
+        _change_stage(conn, old, stage, typed, before_id=top, person=person)
         return
     changes = dict(typed)
     if is_closed(stage):
         changes["probability"] = USUAL_PROBABILITY[stage]
     _check_close_date(old | changes)
-    queries.change(conn, deals, deal_id, changes)
+    queries.change(conn, deals, deal_id, changes, person.id)
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, before_id: int | None) -> None:
+def move_deal(conn: Connection, deal_id: int, stage: str, before_id: int | None, person: Person) -> None:
     """Puts a card above `before_id` in a column, or at the bottom."""
     old = _get_deal(conn, deal_id)
     if stage != old["stage"]:
-        _change_stage(conn, old, stage, {}, before_id)
+        _change_stage(conn, old, stage, {}, before_id, person)
     else:
-        _place(conn, deal_id, stage, before_id)
+        _place(conn, deal_id, stage, before_id, person)
 
 
 def _get_deal(conn: Connection, deal_id: int) -> dict:
@@ -89,23 +90,25 @@ def _enter_stage(stage: str, typed: dict) -> dict:
     return values
 
 
-def _change_stage(conn: Connection, old: dict, stage: str, typed: dict, before_id: int | None) -> None:
+def _change_stage(conn: Connection, old: dict, stage: str, typed: dict, before_id: int | None, person: Person) -> None:
     changes = typed | _enter_stage(stage, typed)
     deal = old | changes
     _check_close_date(deal)
-    queries.change(conn, deals, old["id"], changes)
-    _place(conn, old["id"], stage, before_id)
+    queries.change(conn, deals, old["id"], changes, person.id)
+    _place(conn, old["id"], stage, before_id, person)
     queries.add(
         conn,
         stage_changes,
         {"deal_id": old["id"], "from_stage": old["stage"], "to_stage": stage, "changed_at": clock.now()},
     )
     if stage == "Won":
-        _win(conn, deal["contact_id"])
+        _win(conn, deal["contact_id"], person)
 
 
-def _place(conn: Connection, deal_id: int, stage: str, before_id: int | None) -> None:
-    column = [other for other in queries.column_order(conn, stage) if other != deal_id]
+def _place(conn: Connection, deal_id: int, stage: str, before_id: int | None, person: Person) -> None:
+    """Puts the card in its place. Only the card that moved is recorded as changed; the ones it pushed along aren't."""
+    before = queries.column_order(conn, stage)
+    column = [other for other in before if other != deal_id]
     if before_id is None:
         column.append(deal_id)
     elif before_id in column:
@@ -113,9 +116,14 @@ def _place(conn: Connection, deal_id: int, stage: str, before_id: int | None) ->
     else:
         raise Invalid("before_id", "The board has changed. Refresh the page, then try again.")
     queries.set_column_order(conn, column)
+    if column != before:
+        queries.mark_changed(conn, deals, deal_id, person.id)
 
 
-def _win(conn: Connection, contact_id: int | None) -> None:
-    """D4: winning a deal makes its main contact a customer."""
-    if contact_id is not None:
-        queries.change(conn, contacts, contact_id, {"status": "Customer"})
+def _win(conn: Connection, contact_id: int | None, person: Person) -> None:
+    """D4: winning a deal makes its main contact a customer. Counts as a change to that contact (U11)."""
+    if contact_id is None:
+        return
+    contact = queries.get(conn, contacts, contact_id)
+    if contact is not None and contact["status"] != "Customer":
+        queries.change(conn, contacts, contact_id, {"status": "Customer"}, person.id)

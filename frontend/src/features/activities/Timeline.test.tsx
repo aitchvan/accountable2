@@ -16,6 +16,8 @@ const activity = (values: Partial<ActivityEntry> = {}): ActivityEntry => ({
   follow_up_date: null,
   done: false,
   days_overdue: 0,
+  added_by: null,
+  changed_by: null,
   ...values,
 })
 const change: StageChangeEntry = {
@@ -167,4 +169,11 @@ it('asks before deleting, and mentions the follow-up', async () => {
   await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
   expect(await screen.findByText('Activity deleted')).toBeVisible()
   expect(api.sent('DELETE')).toHaveLength(1)
+})
+
+it('says who logged each activity (A7)', async () => {
+  open([activity({ added_by: 'Ana Lee' }), activity({ id: 2, description: 'Sample', added_by: null })])
+  const [first, second] = await entries()
+  expect(first).toHaveTextContent('Logged by Ana Lee')
+  expect(second).toHaveTextContent('Logged by Sample data')
 })

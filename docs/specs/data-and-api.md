@@ -50,12 +50,12 @@ JSON under `/api`. Lists return every record, which suits 500 of each; searching
 | `POST` `/activities`; `PATCH`, `DELETE` `/activities/{id}` | Log, edit, mark done or delete |
 | `GET` `/dashboard` | Every dashboard figure in one response |
 | `GET` `/search?q=` | Organizations, contacts and deals whose names contain `q`, ignoring case (F1 to F3) |
-| `GET` `/health` | Says the backend is up. It's the only route that needs no signed-in session (U1), and Render and `npm run dev` use it. |
+| `GET` `/api/health` | Says the backend is up. It's the only route that needs no signed-in session (U1), and Render and `npm run dev` use it. |
 
-- Every route except `/health` needs a signed-in session, and refuses without one (U1, U4).
+- Every route except `/api/health` needs a signed-in session, and refuses without one (U1, U4).
 - Requests never name who is acting. A request that sends `created_by`, `updated_by` or another field the API doesn't know is refused.
 - Each organization, contact, deal and activity response includes `added_by` and `changed_by`, the names from U10, or null for sample data (U12).
-- `/docs` and `/openapi.json` aren't served. A browser can't send a session with them, so the API doesn't publish its reference.
+- `/api/docs` and `/api/openapi.json` aren't served. A browser can't send a session with them, so the API doesn't publish its reference.
 - Invalid input returns 422 with a message for each field, which the form shows beside it. Fields the API doesn't know are refused. A missing record returns 404.
 - An edit changes only the fields that are sent.
 - A deal's response includes `expected_cents`, `is_late` and `days_late`, so every screen agrees.

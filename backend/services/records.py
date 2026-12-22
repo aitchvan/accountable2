@@ -7,6 +7,7 @@ from backend.db import queries
 from backend.db.schema import activities, contacts, deals, organizations, stage_changes
 from backend.errors import Invalid, NotFound
 from backend.services.stages import is_closed
+from backend.services.users import Person
 
 # Organizations
 
@@ -25,13 +26,13 @@ def get_organization(conn: Connection, organization_id: int) -> dict:
     }
 
 
-def create_organization(conn: Connection, values: dict) -> int:
-    return queries.add(conn, organizations, values)
+def create_organization(conn: Connection, values: dict, person: Person) -> int:
+    return queries.add_record(conn, organizations, values, person.id)
 
 
-def update_organization(conn: Connection, organization_id: int, values: dict) -> None:
+def update_organization(conn: Connection, organization_id: int, values: dict, person: Person) -> None:
     _must_exist(conn, "organization", organization_id)
-    queries.change(conn, organizations, organization_id, values)
+    queries.change(conn, organizations, organization_id, values, person.id)
 
 
 # Contacts
@@ -48,15 +49,15 @@ def get_contact(conn: Connection, contact_id: int) -> dict:
     return rows[0] | {"deals": list_deals(conn, deals.c.contact_id == contact_id)}
 
 
-def create_contact(conn: Connection, values: dict) -> int:
+def create_contact(conn: Connection, values: dict, person: Person) -> int:
     _check_organization(conn, values)
-    return queries.add(conn, contacts, {"status": "Lead"} | values)
+    return queries.add_record(conn, contacts, {"status": "Lead"} | values, person.id)
 
 
-def update_contact(conn: Connection, contact_id: int, values: dict) -> None:
+def update_contact(conn: Connection, contact_id: int, values: dict, person: Person) -> None:
     _must_exist(conn, "contact", contact_id)
     _check_organization(conn, values)
-    queries.change(conn, contacts, contact_id, values)
+    queries.change(conn, contacts, contact_id, values, person.id)
 
 
 def _check_organization(conn: Connection, values: dict) -> None:

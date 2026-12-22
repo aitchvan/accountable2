@@ -15,6 +15,8 @@ const followUp = (values: Partial<ActivityEntry>): ActivityEntry => ({
   days_overdue: 0,
   contact: null,
   deal: { id: 7, name: 'Cold chain' },
+  added_by: null,
+  changed_by: null,
   ...values,
 })
 

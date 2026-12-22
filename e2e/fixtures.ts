@@ -1,10 +1,11 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { root } from './build'
+import { TEST_EMAIL, TEST_PASSWORD, TEST_TOKEN, testSettings } from './testAccount'
 
 const windows = process.platform === 'win32'
 const python = path.join(root, '.venv', ...(windows ? ['Scripts', 'python.exe'] : ['bin', 'python']))
@@ -64,19 +65,23 @@ export class Server {
   async start(firstPort: number, worker: number) {
     const [apiPort, webPort] = await freePorts(firstPort, worker)
     this.apiPort = apiPort
-    this.env = {
+    this.env = testSettings({
       ...process.env,
-      ACCOUNTABLE_DB: path.join(this.folder, 'test.db'),
+      DATABASE_URL: `sqlite:///${path.join(this.folder, 'test.db').replaceAll('\\', '/')}`,
       ACCOUNTABLE_API_PORT: String(this.apiPort),
       ACCOUNTABLE_WEB_PORT: String(webPort),
-    }
+    })
     this.url = `http://127.0.0.1:${webPort}`
     // Vite allows one preview of a project unless told that more are meant. Each worker has its own.
-    this.frontend = spawn(process.execPath, [vite, 'preview', '--bypass-lock', '--logLevel', 'warn'], {
-      cwd: path.join(root, 'frontend'),
-      env: this.env,
-      stdio: ['ignore', 'ignore', 'inherit'],
-    })
+    this.frontend = spawn(
+      process.execPath,
+      [vite, 'preview', '--mode', 'development', '--bypass-lock', '--logLevel', 'warn'],
+      {
+        cwd: path.join(root, 'frontend'),
+        env: this.env,
+        stdio: ['ignore', 'ignore', 'inherit'],
+      },
+    )
     await Promise.all([this.startBackend(), ready(this.url, this.frontend)])
   }
 
@@ -116,7 +121,7 @@ export class Server {
   async api<T = { id: number }>(method: string, url: string, body?: unknown): Promise<T> {
     const response = await fetch(`http://127.0.0.1:${this.apiPort}/api${url}`, {
       method,
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${TEST_TOKEN}` },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
     if (!response.ok) throw new Error(`${method} ${url}: ${response.status} ${await response.text()}`)
@@ -129,13 +134,29 @@ export class Server {
   }
 }
 
+/** Signs in as the test account through the sign-in screen itself, so every test starts signed in. */
+export async function signInAsTestAccount(page: Page) {
+  await page.goto('/')
+  await page.getByLabel('Email').fill(TEST_EMAIL)
+  await page.getByLabel('Password').fill(TEST_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByLabel('Password')).toHaveCount(0)
+}
+
 type Fixtures = {
   /** Console errors a test causes on purpose, such as a failed save. */
   allowedErrors: RegExp[]
+  /** Whether a test starts signed in. The sign-in tests turn it off. */
+  signedIn: boolean
   watch: void
 }
 
 export const test = base.extend<Fixtures, { firstPort: number; server: Server }>({
+  signedIn: [true, { option: true }],
+  page: async ({ page, signedIn }, use) => {
+    if (signedIn) await signInAsTestAccount(page)
+    await use(page)
+  },
   firstPort: [21_000, { option: true, scope: 'worker' }],
   server: [
     async ({ firstPort }, use, { parallelIndex }) => {

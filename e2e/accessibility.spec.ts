@@ -78,6 +78,39 @@ for (const mode of MODES) {
   })
 }
 
+for (const mode of MODES) {
+  test.describe(`new screens in ${mode} mode`, () => {
+    test.describe('signed out', () => {
+      test.use({ signedIn: false })
+
+      test('the sign-in screen passes the automatic checks', async ({ page }) => {
+        await openIn(page, mode)
+        await page.goto('/')
+        await expect(page.getByLabel('Password')).toBeVisible()
+        await check(page)
+      })
+    })
+
+    test('the account menu passes the automatic checks', async ({ page, server }) => {
+      server.seed()
+      await openIn(page, mode)
+      await page.goto('/')
+      await page.getByRole('button', { name: /Account menu for/ }).click()
+      await expect(page.getByRole('menu')).toBeVisible()
+      await check(page)
+    })
+
+    test('search results pass the automatic checks', async ({ page, server }) => {
+      server.seed()
+      await openIn(page, mode)
+      await page.goto('/')
+      await page.getByRole('searchbox', { name: 'Search' }).fill('halden')
+      await expect(page.getByRole('region', { name: 'Search results' })).toBeVisible()
+      await check(page)
+    })
+  })
+}
+
 test('a deal can be added with only the keyboard', async ({ page, server }) => {
   server.seed()
   await page.goto('/pipeline')

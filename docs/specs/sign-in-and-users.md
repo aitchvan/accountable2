@@ -4,7 +4,7 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 
 ## Sign-in
 
-- **U1.** Signed out, every page shows the sign-in screen instead of the app. Every API route refuses without a signed-in session, except `GET /health`.
+- **U1.** Signed out, every page shows the sign-in screen instead of the app. Every API route refuses without a signed-in session, except `GET /api/health`.
 - **U2.** People sign in with their email and password, through Supabase Auth. A wrong email or password gets a message in plain words, and the email stays in the form.
 - **U3.** There's no sign-up page. People are added in Supabase's dashboard. There's no sign-in with Google, no magic link and no password reset.
 - **U4.** The browser holds only Supabase's publishable key and the person's session. The backend checks the session on every request and takes the person from it. No request names who is acting.

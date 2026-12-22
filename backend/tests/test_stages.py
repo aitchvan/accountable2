@@ -4,9 +4,12 @@ import pytest
 
 from backend import clock
 from backend.db import queries
+from backend.db import users as users_db
 from backend.services import stages
+from backend.services.users import Person
 
 TODAY = "2026-12-21"
+PERSON = Person("test-person", "test.person@example.com", "Test Person")
 USUAL = {"New": 10, "Qualified": 25, "Proposal": 50, "Negotiation": 75, "Won": 100, "Lost": 0}
 
 
@@ -206,16 +209,18 @@ def test_expected_revenue_is_exact(make):
 @pytest.mark.parametrize("broken", ["add", "set_column_order"])
 def test_nothing_is_saved_if_one_step_fails(db, monkeypatch, broken):
     with db.write() as conn:
+        # The app records the person on each request before any service runs.
+        users_db.save_user(conn, PERSON.id, PERSON.email, PERSON.display_name)
         contact_id = queries.add(conn, queries.contacts, {"name": "Ana", "status": "Lead"})
-        deal_id = stages.create_deal(conn, {"name": "Deal", "contact_id": contact_id})
+        deal_id = stages.create_deal(conn, {"name": "Deal", "contact_id": contact_id}, PERSON)
 
     def fail(*_args, **_kwargs):
         raise RuntimeError("disk full")
 
     monkeypatch.setattr(queries, broken, fail)
     for attempt in (
-        lambda conn: stages.update_deal(conn, deal_id, {"stage": "Won"}),
-        lambda conn: stages.move_deal(conn, deal_id, "Won", None),
+        lambda conn: stages.update_deal(conn, deal_id, {"stage": "Won"}, PERSON),
+        lambda conn: stages.move_deal(conn, deal_id, "Won", None, PERSON),
     ):
         with pytest.raises(RuntimeError), db.write() as conn:
             attempt(conn)

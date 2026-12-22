@@ -6,8 +6,12 @@
     <link rel="icon" href="data:," />
     <title>Accountable</title>
     <script>
-      // Runs before anything is drawn, so that dark mode never shows light first. The key is also in src/lib/mode.ts.
-      if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+      // Runs before anything is drawn, so that dark mode never shows light first. The key and the rules are also in src/lib/mode.ts.
+      ;(function () {
+        var choice = localStorage.getItem('accountable-mode')
+        var dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.dataset.mode = 'dark'
+      })()
     </script>
     <link rel="stylesheet" href="/src/styles/theme.css" />
   </head>

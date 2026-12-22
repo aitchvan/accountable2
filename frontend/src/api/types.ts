@@ -4,7 +4,15 @@ export type Stage = 'New' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | '
 export type Status = 'Lead' | 'Qualified' | 'Customer'
 export type ActivityType = 'Note' | 'Call' | 'Email'
 
-export type Organization = {
+/** Who added a record and who last changed it (U9). Names are null for sample data (U12). */
+export type Attribution = {
+  created_at: string
+  updated_at: string | null
+  added_by: string | null
+  changed_by: string | null
+}
+
+export type Organization = Attribution & {
   id: number
   name: string
   website: string | null
@@ -15,7 +23,7 @@ export type Organization = {
   open_value_cents: number
 }
 
-export type Contact = {
+export type Contact = Attribution & {
   id: number
   name: string
   email: string | null
@@ -26,7 +34,7 @@ export type Contact = {
   organization_name: string | null
 }
 
-export type Deal = {
+export type Deal = Attribution & {
   id: number
   name: string
   stage: Stage
@@ -56,6 +64,9 @@ export type ActivityEntry = EntryBase & {
   follow_up_date: string | null
   done: boolean
   days_overdue: number
+  /** Who logged the activity (A7). */
+  added_by: string | null
+  changed_by: string | null
 }
 export type StageChangeEntry = EntryBase & { kind: 'stage_change'; from_stage: Stage; to_stage: Stage }
 export type TimelineEntry = ActivityEntry | StageChangeEntry

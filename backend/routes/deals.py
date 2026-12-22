@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from backend.routes.common import Db, PathId
+from backend.routes.common import CurrentUser, Db, PathId
 from backend.schemas import DealInput, DealOut, DealPatch, DeleteImpact, MoveInput, TimelineEntry
 from backend.services import activities, records, stages
 
@@ -14,9 +14,9 @@ def list_all(db: Db) -> list[DealOut]:
 
 
 @router.post("", status_code=201)
-def create(db: Db, body: DealInput) -> DealOut:
+def create(db: Db, user: CurrentUser, body: DealInput) -> DealOut:
     with db.write() as conn:
-        return DealOut.model_validate(records.get_deal(conn, stages.create_deal(conn, body.values())))
+        return DealOut.model_validate(records.get_deal(conn, stages.create_deal(conn, body.values(), user)))
 
 
 @router.get("/{record_id}")
@@ -26,9 +26,9 @@ def get(db: Db, record_id: PathId) -> DealOut:
 
 
 @router.patch("/{record_id}")
-def update(db: Db, record_id: PathId, body: DealPatch) -> DealOut:
+def update(db: Db, user: CurrentUser, record_id: PathId, body: DealPatch) -> DealOut:
     with db.write() as conn:
-        stages.update_deal(conn, record_id, body.values())
+        stages.update_deal(conn, record_id, body.values(), user)
         return DealOut.model_validate(records.get_deal(conn, record_id))
 
 
@@ -45,9 +45,9 @@ def delete_impact(db: Db, record_id: PathId) -> DeleteImpact:
 
 
 @router.post("/{record_id}/move")
-def move(db: Db, record_id: PathId, body: MoveInput) -> DealOut:
+def move(db: Db, user: CurrentUser, record_id: PathId, body: MoveInput) -> DealOut:
     with db.write() as conn:
-        stages.move_deal(conn, record_id, body.stage, body.before_id)
+        stages.move_deal(conn, record_id, body.stage, body.before_id, user)
         return DealOut.model_validate(records.get_deal(conn, record_id))
 
 

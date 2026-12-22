@@ -1,4 +1,4 @@
-"""The six tables, using only features that SQLite and Postgres share."""
+"""The tables, using only features that SQLite and Postgres share. Migrations in backend/migrations make the database match."""
 
 from datetime import UTC, datetime
 
@@ -60,6 +60,25 @@ def _link(name: str, target: str, ondelete: str, nullable: bool = True) -> Colum
     return Column(name, ForeignKey(target, ondelete=ondelete), nullable=nullable, index=True)
 
 
+def _attribution() -> list[Column]:
+    """Who added the record, and who last changed it. Empty for sample data (U12)."""
+    return [
+        _link("created_by", "users.id", "SET NULL"),
+        _link("updated_by", "users.id", "SET NULL"),
+        Column("updated_at", UtcDateTime),
+    ]
+
+
+# The person behind each request, copied from their Supabase session (U10). Its id is the Supabase user id.
+users = Table(
+    "users",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("email", String(320), nullable=False),
+    Column("display_name", String(200)),
+)
+
+
 organizations = Table(
     "organizations",
     metadata,
@@ -69,6 +88,7 @@ organizations = Table(
     Column("website", String(500)),
     Column("industry", String(200)),
     Column("notes", Text),
+    *_attribution(),
     sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 
@@ -83,6 +103,7 @@ contacts = Table(
     Column("job_title", String(200)),
     Column("status", String(20), nullable=False),
     _link("organization_id", "organizations.id", "SET NULL"),
+    *_attribution(),
     sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(STATUSES), name="contact_status"))
@@ -100,6 +121,7 @@ deals = Table(
     Column("position", Integer, nullable=False),
     _link("organization_id", "organizations.id", "SET NULL"),
     _link("contact_id", "contacts.id", "SET NULL"),
+    *_attribution(),
     sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="deal_stage"))
@@ -118,6 +140,7 @@ activities = Table(
     Column("done", Boolean, nullable=False, server_default=false()),
     _link("contact_id", "contacts.id", "CASCADE"),
     _link("deal_id", "deals.id", "CASCADE"),
+    *_attribution(),
     sqlite_autoincrement=NEVER_REUSE_IDS,
 )
 activities.append_constraint(CheckConstraint(activities.c.type.in_(ACTIVITY_TYPES), name="activity_type"))

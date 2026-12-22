@@ -40,8 +40,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Erase everything in Accountable, then start again.")
     parser.add_argument("--empty", action="store_true", help="start with no records instead of the sample data")
     empty = parser.parse_args().empty
-    path = config.database_path()
-    db = Database(path)
+    config.load_env_file()
+    try:
+        url = config.database_url()
+    except config.SettingsError as error:
+        raise SystemExit(str(error)) from None
+    # Shared data is changed only through the app, so the seed commands never reach a live database.
+    if not config.is_sqlite(url):
+        raise SystemExit(
+            "The seed commands only change a local SQLite file, and DATABASE_URL points at another database. "
+            "Nothing was changed. Change shared data in Accountable itself. To seed a local file, run the "
+            "command with DATABASE_URL=sqlite:///data/accountable.db set."
+        )
+    db = Database(url)
     reset(db, empty)
     db.close()
     print(f"Accountable now has {'no records' if empty else 'the sample data'}. Refresh the page if it's open.")

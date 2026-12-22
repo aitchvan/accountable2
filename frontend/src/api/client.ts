@@ -1,3 +1,5 @@
+import { reportSessionEnded, sessionToken } from '../features/auth/tokens'
+
 /** A request that didn't work, with a message for each field when the input was refused. */
 export class ApiError extends Error {
   status: number
@@ -11,24 +13,38 @@ export class ApiError extends Error {
 }
 
 const NOT_RUNNING = 'Check that Accountable is still running, then try again.'
+const SIGN_IN_AGAIN = 'Sign in to continue.'
+// Answers that come with a message the person can act on: refused input, a missing record, a session, or sign-in being unavailable.
+const EXPLAINED = [401, 404, 422, 503]
+
+function headersFor(hasBody: boolean): Record<string, string> {
+  const headers: Record<string, string> = {}
+  if (hasBody) headers['content-type'] = 'application/json'
+  const token = sessionToken()
+  if (token) headers.authorization = `Bearer ${token}`
+  return headers
+}
 
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      headers: headersFor(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, NOT_RUNNING)
   }
   if (response.status === 204) return undefined as T
-  // The server explains input it refuses and records it can't find. Anything else is a fault.
-  if (!response.ok && response.status !== 404 && response.status !== 422)
-    throw new ApiError(response.status, NOT_RUNNING)
   const answer = await response.json().catch(() => null)
   if (response.ok) return answer as T
+  if (response.status === 401) {
+    // The session has ended, so the sign-in screen takes over. The save that failed keeps what was typed (U7).
+    reportSessionEnded()
+    throw new ApiError(401, answer?.message ?? SIGN_IN_AGAIN)
+  }
+  if (!EXPLAINED.includes(response.status)) throw new ApiError(response.status, NOT_RUNNING)
   throw new ApiError(response.status, answer?.message ?? NOT_RUNNING, answer?.errors)
 }
 

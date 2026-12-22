@@ -6,9 +6,10 @@ from backend import clock
 from backend.db import queries
 from backend.db.schema import activities, contacts, deals, stage_changes
 from backend.errors import Invalid, NotFound
+from backend.services.users import Person
 
 
-def create_activity(conn: Connection, values: dict) -> dict:
+def create_activity(conn: Connection, values: dict, person: Person) -> dict:
     contact_id, deal_id = values.get("contact_id"), values.get("deal_id")
     if (contact_id is None) == (deal_id is None):
         raise Invalid("form", "Choose one contact or one deal for this activity.")
@@ -16,15 +17,15 @@ def create_activity(conn: Connection, values: dict) -> dict:
         raise Invalid("form", "This contact no longer exists.")
     if deal_id and not queries.exists(conn, deals, deal_id):
         raise Invalid("form", "This deal no longer exists.")
-    return _get_entry(conn, queries.add(conn, activities, _checked({"done": False} | values)))
+    return _get_entry(conn, queries.add_record(conn, activities, _checked({"done": False} | values), person.id))
 
 
-def update_activity(conn: Connection, activity_id: int, values: dict) -> dict:
+def update_activity(conn: Connection, activity_id: int, values: dict, person: Person) -> dict:
     old = queries.get(conn, activities, activity_id)
     if old is None:
         raise NotFound("activity")
     done = _checked(old | values)["done"]
-    queries.change(conn, activities, activity_id, values | {"done": done})
+    queries.change(conn, activities, activity_id, values | {"done": done}, person.id)
     return _get_entry(conn, activity_id)
 
 
@@ -63,6 +64,8 @@ def activity_entry(row: dict) -> dict:
         "follow_up_date": row["follow_up_date"],
         "done": row["done"],
         "days_overdue": days_overdue,
+        "added_by": row["added_by"],
+        "changed_by": row["changed_by"],
         "created_at": row["created_at"],
     }
 

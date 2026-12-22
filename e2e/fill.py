@@ -15,7 +15,7 @@ COUNT = 500
 
 
 def main() -> None:
-    db = Database(config.database_path())
+    db = Database(config.database_url())
     now, today = clock.now(), clock.today()
     numbers = range(1, COUNT + 1)
     with db.write() as conn:

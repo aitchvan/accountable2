@@ -5,6 +5,7 @@ import { existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { missingSettings, settingsMessage } from './settings.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const windows = process.platform === 'win32'
@@ -78,6 +79,11 @@ for (const port of [apiPort, webPort]) {
     )
   }
 }
+
+// The settings come from .env, which Node reads itself. They're never guessed or replaced with a local file.
+if (existsSync(at('.env'))) process.loadEnvFile(at('.env'))
+const missing = missingSettings(process.env)
+if (missing.length) fail(settingsMessage(missing))
 
 const python = installPackages()
 const children = []

@@ -56,6 +56,10 @@ let nextId = 100
 export const organization = (values: Partial<Organization> = {}): Organization => ({
   id: nextId++,
   name: 'Halden Freight',
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: null,
+  added_by: null,
+  changed_by: null,
   website: null,
   industry: null,
   notes: null,
@@ -68,6 +72,10 @@ export const organization = (values: Partial<Organization> = {}): Organization =
 export const contact = (values: Partial<Contact> = {}): Contact => ({
   id: nextId++,
   name: 'Priya Nandan',
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: null,
+  added_by: null,
+  changed_by: null,
   email: null,
   phone: null,
   job_title: null,
@@ -80,6 +88,10 @@ export const contact = (values: Partial<Contact> = {}): Contact => ({
 export const deal = (values: Partial<Deal> = {}): Deal => ({
   id: nextId++,
   name: 'Route planning',
+  created_at: '2026-12-01T10:00:00Z',
+  updated_at: null,
+  added_by: null,
+  changed_by: null,
   stage: 'New',
   value_cents: 0,
   probability: 10,

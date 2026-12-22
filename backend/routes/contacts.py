@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from backend.routes.common import Db, PathId
+from backend.routes.common import CurrentUser, Db, PathId
 from backend.schemas import ContactDetail, ContactInput, ContactOut, ContactPatch, DeleteImpact, TimelineEntry
 from backend.services import activities, records
 
@@ -14,9 +14,11 @@ def list_all(db: Db) -> list[ContactOut]:
 
 
 @router.post("", status_code=201)
-def create(db: Db, body: ContactInput) -> ContactDetail:
+def create(db: Db, user: CurrentUser, body: ContactInput) -> ContactDetail:
     with db.write() as conn:
-        return ContactDetail.model_validate(records.get_contact(conn, records.create_contact(conn, body.values())))
+        return ContactDetail.model_validate(
+            records.get_contact(conn, records.create_contact(conn, body.values(), user))
+        )
 
 
 @router.get("/{record_id}")
@@ -26,9 +28,9 @@ def get(db: Db, record_id: PathId) -> ContactDetail:
 
 
 @router.patch("/{record_id}")
-def update(db: Db, record_id: PathId, body: ContactPatch) -> ContactDetail:
+def update(db: Db, user: CurrentUser, record_id: PathId, body: ContactPatch) -> ContactDetail:
     with db.write() as conn:
-        records.update_contact(conn, record_id, body.values())
+        records.update_contact(conn, record_id, body.values(), user)
         return ContactDetail.model_validate(records.get_contact(conn, record_id))
 
 
