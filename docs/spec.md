@@ -44,7 +44,7 @@ Read the area files a change touches, as `AGENTS.md` says.
 | Dashboard | `docs/specs/dashboard.md` | Dashboard figures and layout, B1 to B10 |
 | Data and API | `docs/specs/data-and-api.md` | Data and commands C1 to C5, data model, API |
 | Architecture | `docs/specs/architecture.md` | Structure, settings, folders and libraries |
-| Deployment | `docs/specs/deployment.md` | Hosting on Render, H1 to H6 |
+| Deployment | `docs/specs/deployment.md` | Hosting on Render, H1 to H8 |
 | Brand and design | `docs/specs/brand.md` | Colors, dark mode, charts, fonts, surfaces and wording |
 | Testing | `docs/specs/testing.md` | What each kind of test covers, and how tests sign in |
 

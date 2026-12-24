@@ -38,6 +38,12 @@ Reviewed against `docs/REVIEW.md` on 22 Dec 2026 by the reviewer subagent, readi
 | Nine backend tests went over the one-second limit when the laptop was slow, though no code had got slower. The limit was timed while coverage was being measured | A check that fails by chance | Fixed: the person chose to time the limit in a run of its own, without coverage |
 | A new test for the clock read a field that activity responses don't have | A mistake in a new test | Fixed before the check passed |
 
+## Found when deploying
+
+| What happened | Kind | Outcome |
+| --- | --- | --- |
+| Render's build failed: `render.yaml` used the Node runtime, which installs Python the first time `python3` runs. The installer's messages mixed with the answer uv was reading, so uv stopped. Nothing had run the build on Render or on Linux before | An outside service assumed, not tried | Fixed in `render.yaml`. Not yet confirmed by a deploy |
+
 ## Undecided
 
 - Deleting an organization or contact clears links on other records without changing their "last changed". U11 says every saved change counts, so it's for the person to say whether this one does.

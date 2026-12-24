@@ -12,7 +12,7 @@ This is one area of the product spec. `docs/spec.md` has the summary and the ind
 
 ## Data model
 
-Times are stored in UTC and dates as plain dates. "Today" is the date on the user's computer. Every table except `users` has an integer `id` and a `created_at`. People are identified by their Supabase user id.
+Times are stored in UTC and dates as plain dates. "Today" is the date where the backend runs: on this computer, its own time zone, and on Render, the team's (H8). Every table except `users` has an integer `id` and a `created_at`. People are identified by their Supabase user id.
 
 | Table | Columns |
 | --- | --- |

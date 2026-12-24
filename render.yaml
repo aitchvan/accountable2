@@ -3,22 +3,29 @@
 services:
   - type: web
     name: accountable
-    runtime: node
+    # Not node: there, Python is installed the first time python3 runs, and the installer's messages land in the answer
+    # uv is reading, so uv stops. This runtime has Python from the start. It has Node too, and uv because of uv.lock.
+    runtime: python
     plan: free
-    # Installs uv, then the Python packages and the Node packages, and builds the frontend into frontend/dist.
+    # Installs the Python packages and the Node packages, and builds the frontend into frontend/dist. Vite is a dev
+    # dependency, so those are asked for by name in case NODE_ENV is production.
     buildCommand: >-
-      curl -LsSf https://astral.sh/uv/install.sh | sh &&
-      export PATH="$HOME/.local/bin:$PATH" &&
       uv sync --frozen --no-dev &&
-      npm ci &&
+      npm ci --include=dev &&
       npm run build
     # One process serves the built app and the API. Render sets PORT, and the app listens on every address (see config.serve_address).
-    startCommand: .venv/bin/python -m backend.main
+    startCommand: uv run --no-sync python -m backend.main
     # Migrations run before the app answers (H2), and this path needs no session (H4).
     healthCheckPath: /api/health
     envVars:
+      # The version the app is tested with. Render's default is newer, and it wants the full number.
+      - key: PYTHON_VERSION
+        value: 3.12.16
       - key: NODE_VERSION
         value: '24'
+      # The team's time zone, which sets the backend's "today" (H8). Render's servers run on UTC.
+      - key: TZ
+        value: Asia/Kolkata
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
